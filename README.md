@@ -24,23 +24,18 @@ nuget-local/              离线 NuGet 源（WPF-UI 及其依赖）
 
 ## 安装与运行
 
-**方式一：解压即用（推荐）**
+**方式一：便携版（推荐）**
 
-下载 Release 里的 portable.zip，解压到任意目录（例如 D:\YouypSniper），双击 uuyp-sniper.exe 即可。不需要管理员权限、不需要安装，config.json 与 data/ 已随包附带。
+下载 `youyp-sniper-x.y.z.zip`，解压到任意可写目录，双击 `uuyp-sniper.exe`。无需安装、无需管理员权限，`config.json` 与 `data/` 已随包附带。
 
-**方式二：setup.exe（IExpress 自解压，需要可写临时目录）**
+**方式二：MSI 安装包**
 
-双击 `youyp-sniper-x.y.z-setup.exe`，同样装到用户目录并创建快捷方式。
+双击 `youyp-sniper-x.y.z.msi`，按用户安装到 `%LOCALAPPDATA%\Programs\YouypSniper`，创建开始菜单与桌面快捷方式，并在「应用和功能」中登记。卸载时连同运行数据（accounts / tasks / cache / device）一起清除。
 
-**方式三：MSI 安装包（需要 Windows Installer 与可写临时目录）**
+> 卸载前如需保留账号与任务记录，先复制安装目录。
 
-按用户安装到 %LOCALAPPDATA%\Programs\YouypSniper，创建开始菜单与桌面快捷方式，卸载时连同运行数据一起清除。
+**前置条件**：.NET 10 桌面运行时。缺失时程序启动会弹出系统标准提示并给出下载地址。
 
-> 已知限制：MSI 依赖 Windows Installer 服务。若安装时报“写入安装信息时出错”，请改用方式一。
->
-> 若系统临时目录（%TEMP%）不可写，MSI 与 setup.exe 都会失败——它们都要往临时目录写东西。此时请用 ZIP：解压到任意可写目录，双击 uuyp-sniper.exe 直接运行，或运行其中的 install.bat 安装（该脚本只用 copy/mkdir，不碰临时目录）。
-
-**前置条件**：.NET 10 桌面运行时。缺失时程序启动会弹标准提示并给出下载地址。
 ## 构建与运行
 
 ```bash
