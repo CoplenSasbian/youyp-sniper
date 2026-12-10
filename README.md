@@ -83,3 +83,9 @@ bash installer/build-msi.sh     # 产出 dist/悠悠有品狙击助手-1.0.0.msi
 - 命中判定基于活动区返回的在租模板；挂单被别人抢走时会换下一条，试满 `maxTryPerTemplate`（默认 3）条仍未成功则回到轮询
 - 同一任务只下一单，不重复下单
 - 未在低权限/沙箱环境验证过的部分：系统托盘通知依赖 Windows 通知设置，专注助手会静音气泡
+
+## 许可
+
+本项目以 **GPL-3.0** 发布，并附加**禁止商业用途**与**衍生作品同样许可**的要求，详见 [LICENSE](LICENSE) 与 [LICENSE-ADDITIONAL.md](LICENSE-ADDITIONAL.md)。
+
+> 注意：GPL-3.0 本身允许商业使用；附加限制使其不再是 OSI 标准开源许可。
