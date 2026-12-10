@@ -1,19 +1,10 @@
 $msi = "D:\youyoutool\dist\youyp-sniper-1.0.0.msi"
-$installer = New-Object -ComObject WindowsInstaller.Installer
-$db = $installer.GetType().InvokeMember("OpenDatabase", "InvokeMethod", $null, $installer, @($msi, 0))
-function Q($sql, $n) {
-  $v = $db.GetType().InvokeMember("OpenView", "InvokeMethod", $null, $db, @($sql))
-  $v.GetType().InvokeMember("Execute", "InvokeMethod", $null, $v, $null) | Out-Null
-  while ($true) {
-    $r = $v.GetType().InvokeMember("Fetch", "InvokeMethod", $null, $v, $null)
-    if ($r -eq $null) { break }
-    $vals = @()
-    for ($i = 1; $i -le $n; $i++) { $vals += [string]$r.GetType().InvokeMember("StringData", "GetProperty", $null, $r, @($i)) }
-    Write-Output ($vals -join " = ")
-  }
-  $v.GetType().InvokeMember("Close", "InvokeMethod", $null, $v, $null) | Out-Null
-}
-Write-Output "--- Property ---"
-Q "SELECT Property, Value FROM Property" 2
-$s = $installer.GetType().InvokeMember("SummaryInformation", "GetProperty", $null, $db, @(0))
-Write-Output ("--- Template: " + $s.GetType().InvokeMember("Property", "GetProperty", $null, $s, @(7)))
+$target = "D:\youyoutool\dist\extract"
+if (Test-Path -LiteralPath $target) { Remove-Item -LiteralPath $target -Recurse -Force }
+New-Item -ItemType Directory -Path $target -Force | Out-Null
+$log = "D:\youyoutool\dist\extract.log"
+$args = @("/a", '"' + $msi + '"', "/qn", "TARGETDIR=" + $target, "/l*v", '"' + $log + '"')
+$p = Start-Process -FilePath "msiexec.exe" -ArgumentList $args -Wait -PassThru -WindowStyle Hidden
+Write-Output ("exit=" + $p.ExitCode)
+Get-ChildItem -LiteralPath $target -Recurse -ErrorAction SilentlyContinue | Select-Object -First 12 | ForEach-Object { Write-Output ("  " + $_.FullName.Replace($target, "")) }
+if (Test-Path $log) { Write-Output "--- log tail ---"; Get-Content $log -Tail 6 | ForEach-Object { Write-Output ($_ -replace "\s+", " ").Substring(0, [Math]::Min(150, $_.Length)) } }
