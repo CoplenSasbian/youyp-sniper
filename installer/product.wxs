@@ -7,12 +7,14 @@
                       Version="1.0.0"
            Manufacturer="youyp-sniper"
            UpgradeCode="7E3B7A24-5C1D-4C8E-9A31-5F2B8D6E4A10">
-    <Package InstallerVersion="500" SummaryCodepage="936" Compressed="yes" InstallScope="perUser" Platform="x64"
+    <Package InstallerVersion="500" SummaryCodepage="936" Compressed="yes" InstallScope="perUser" InstallPrivileges="limited" Platform="x64"
              Description="悠悠有品免费租狙击助手" Comments="个人学习用途" />
     <MajorUpgrade DowngradeErrorMessage="已安装更新版本，请先卸载。" />
     <MediaTemplate EmbedCab="yes" />
 
     <Property Id="ARPPRODUCTICON" Value="AppIcon" />
+    <Property Id="ALLUSERS" Value="2" />
+    <Property Id="MSIINSTALLPERUSER" Value="1" />
     <Property Id="WIXUI_INSTALLDIR" Value="INSTALLFOLDER" />
     <Property Id="DESKTOPSHORTCUT" Value="1" />
 
