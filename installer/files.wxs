@@ -2,29 +2,29 @@
 <Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
     <Fragment>
         <DirectoryRef Id="INSTALLFOLDER">
-            <Component Id="cmp43DFA35C625E169801A432AC5B55C6BF" Guid="3A8F4878-48F8-45E2-98A6-31B48F31132D">
+            <Component Id="cmp43DFA35C625E169801A432AC5B55C6BF" Guid="7B8D914C-4A23-4CF1-A5C0-DEA3C8FC249B">
                 <File Id="fil500085127E05AE03EB9805427F00A82E" KeyPath="yes" Source="$(var.StagingDir)\config.json" />
             </Component>
-            <Component Id="cmp9304614B44CB3BD7879718AA5368EC94" Guid="15673E3F-CB5B-43BE-A090-257793D0FE7F">
+            <Component Id="cmp9304614B44CB3BD7879718AA5368EC94" Guid="4A57E452-D4E9-49DF-B268-4FC1325E0470">
                 <File Id="filE913CB84D1E0C11149369F84CC91F2A9" KeyPath="yes" Source="$(var.StagingDir)\uuyp-sniper.deps.json" />
             </Component>
-            <Component Id="cmp6DD6C2829043246B7EE01F112EAFE740" Guid="E4E8EA37-CFA9-4D04-B16A-C4A05F7E2EF2">
+            <Component Id="cmp6DD6C2829043246B7EE01F112EAFE740" Guid="5DE9C34B-D442-405B-A0F4-B1ACC18C2BE2">
                 <File Id="fil1D6B1815B4B04D8078536E2B0AACAF0E" KeyPath="yes" Source="$(var.StagingDir)\uuyp-sniper.dll" />
             </Component>
-            <Component Id="cmp1949B1070FFCEEF12DEFF17834F8F7CC" Guid="348239FD-5EA3-4FC1-A08A-F8F9EBDC8325">
+            <Component Id="cmp1949B1070FFCEEF12DEFF17834F8F7CC" Guid="DB6B0C35-EDFB-4A6C-9F66-B1D88FCF95DE">
                 <File Id="filCAAC09542E638E018FBA6C77FB278784" KeyPath="yes" Source="$(var.StagingDir)\uuyp-sniper.exe" />
             </Component>
-            <Component Id="cmp10424EDE420AFD692E055E92381587F4" Guid="B51A6CA0-08C6-4606-8A24-A6B64CE0B8F2">
+            <Component Id="cmp10424EDE420AFD692E055E92381587F4" Guid="930A1FC5-F87A-44B5-AD49-C96A73164D99">
                 <File Id="filF31D53C904B1372E5E061FDABD58C492" KeyPath="yes" Source="$(var.StagingDir)\uuyp-sniper.runtimeconfig.json" />
             </Component>
-            <Component Id="cmp32E08B8D6DB1E4041B516799DEA4B1D8" Guid="06C72AD2-F5DB-416F-9190-2B988C9ACD4B">
+            <Component Id="cmp32E08B8D6DB1E4041B516799DEA4B1D8" Guid="7BBF9509-4120-46C8-B2AA-22256742F15C">
                 <File Id="fil8A8DB24871AA8CF7B2AF66D802138002" KeyPath="yes" Source="$(var.StagingDir)\Wpf.Ui.Abstractions.dll" />
             </Component>
-            <Component Id="cmpDEDBEBC3C696D503E861AE0B51CDDAD7" Guid="F1EEA072-1719-49E9-99F3-644C0D6503CB">
+            <Component Id="cmpDEDBEBC3C696D503E861AE0B51CDDAD7" Guid="1527E733-3EC7-4FF6-A25F-0F8B113B2B7E">
                 <File Id="fil2A24EC87F95D1079B0F9027A34B45F92" KeyPath="yes" Source="$(var.StagingDir)\Wpf.Ui.dll" />
             </Component>
             <Directory Id="dir76A8B56EDC1C4DD3CB4177F3704BC91E" Name="data">
-                <Component Id="cmp650332567376799FA47E29E56B145E72" Guid="4183C6A1-32A3-43E4-BE9D-1B8D334F42A4">
+                <Component Id="cmp650332567376799FA47E29E56B145E72" Guid="5CA7F472-A8A2-47BC-9FE6-12D9B3578067">
                     <File Id="fil16DE61EAEE9B0F3D944DFF60C0BBE5ED" KeyPath="yes" Source="$(var.StagingDir)\data\catalog.json" />
                 </Component>
             </Directory>

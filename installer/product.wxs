@@ -5,7 +5,7 @@
            Name="悠悠有品免费租狙击助手"
            Language="2052"
            Codepage="936"
-                      Version="1.0.4"
+                      Version="1.0.5"
            Manufacturer="youyp-sniper"
            UpgradeCode="7E3B7A24-5C1D-4C8E-9A31-5F2B8D6E4A10">
     <Package InstallerVersion="500" SummaryCodepage="936" Compressed="yes" InstallScope="perUser" InstallPrivileges="limited" Platform="x64"
@@ -49,20 +49,10 @@
         <RegistryValue Root="HKCU" Key="Software\youyp-sniper" Name="desktop" Type="integer" Value="1" KeyPath="yes" />
       </Component>
     </DirectoryRef>
-
-    <DirectoryRef Id="INSTALLFOLDER">
-      <Component Id="CleanupOnUninstall" Guid="B1C2D3E4-0000-4000-8000-000000000003">
-        <RegistryValue Root="HKCU" Key="Software\\youyp-sniper" Name="installFolder" Type="string" Value="[INSTALLFOLDER]" KeyPath="yes" />
-        <!-- 卸载时连同程序生成的 accounts / tasks / cache / device 一并清除 -->
-        <util:RemoveFolderEx On="uninstall" Property="INSTALLFOLDER" />
-      </Component>
-    </DirectoryRef>
-
-    <Feature Id="Main" Title="主程序" Level="1" Absent="disallow">
+<Feature Id="Main" Title="主程序" Level="1" Absent="disallow">
       <ComponentGroupRef Id="AppFiles" />
       <ComponentRef Id="StartMenuShortcut" />
       <ComponentRef Id="DesktopShortcut" />
-      <ComponentRef Id="CleanupOnUninstall" />
     </Feature>
 
 
