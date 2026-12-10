@@ -20,6 +20,19 @@ nuget-local/              离线 NuGet 源（WPF-UI 及其依赖）
 - 构建：.NET 10 SDK
 - 运行：.NET 10 **桌面**运行时
 
+## 安装与运行
+
+**方式一：解压即用（推荐）**
+
+下载 Release 里的 portable.zip，解压到任意目录（例如 D:\YouypSniper），双击 uuyp-sniper.exe 即可。不需要管理员权限、不需要安装，config.json 与 data/ 已随包附带。
+
+**方式二：MSI 安装包**
+
+按用户安装到 %LOCALAPPDATA%\Programs\YouypSniper，创建开始菜单与桌面快捷方式，卸载时连同运行数据一起清除。
+
+> 已知限制：MSI 依赖 Windows Installer 服务。若安装时报“写入安装信息时出错”，请改用方式一。
+
+**前置条件**：.NET 10 桌面运行时。缺失时程序启动会弹标准提示并给出下载地址。
 ## 构建与运行
 
 ```bash
