@@ -35,5 +35,5 @@ echo "[5/5] 链接（-sval：跳过 ICE 校验，沙箱/CI 无安装服务时需
 "$WIX/light.exe" -nologo -sval -ext WixUIExtension -loc zh-CN.wxl -cultures:zh-CN \
   product.wixobj files.wixobj -o youyp-sniper.msi
 mkdir -p "$ROOT/dist"
-cp -f youyp-sniper.msi "$ROOT/dist/youyp-sniper-1.0.0.msi"
-ls -lh "$ROOT/dist/youyp-sniper-1.0.0.msi"
+cp -f youyp-sniper.msi "$ROOT/dist/youyp-sniper-1.0.1.msi"
+ls -lh "$ROOT/dist/youyp-sniper-1.0.1.msi"

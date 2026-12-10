@@ -4,7 +4,7 @@
            Name="悠悠有品免费租狙击助手"
            Language="2052"
            Codepage="936"
-                      Version="1.0.0"
+                      Version="1.0.1"
            Manufacturer="youyp-sniper"
            UpgradeCode="7E3B7A24-5C1D-4C8E-9A31-5F2B8D6E4A10">
     <Package InstallerVersion="500" SummaryCodepage="936" Compressed="yes" InstallScope="perUser" InstallPrivileges="limited" Platform="x64"
@@ -55,11 +55,6 @@
       <ComponentRef Id="DesktopShortcut" />
     </Feature>
 
-    <!-- 需要 .NET 10 桌面运行时 -->
-    <Property Id="DOTNETDESKTOP">
-      <DirectorySearch Id="SearchDotNetDesktop" Path="[ProgramFiles64Folder]dotnet\shared\Microsoft.WindowsDesktop.App" Depth="0" />
-    </Property>
-    <Condition Message="缺少 .NET 10 桌面运行时。请先安装（https://dotnet.microsoft.com/download/dotnet/10.0），再重新运行本安装包。">DOTNETDESKTOP OR Installed</Condition>
 
     <UIRef Id="WixUI_InstallDir" />
     <WixVariable Id="WixUILicenseRtf" Value="assets\license.rtf" />
