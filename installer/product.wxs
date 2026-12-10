@@ -16,7 +16,7 @@
     <Property Id="WIXUI_INSTALLDIR" Value="INSTALLFOLDER" />
     <Property Id="DESKTOPSHORTCUT" Value="1" />
 
-    <Icon Id="AppIcon" SourceFile="staging\app.ico" />
+    <Icon Id="AppIcon" SourceFile="assets\app.ico" />
 
     <Directory Id="TARGETDIR" Name="SourceDir">
       <Directory Id="LocalAppDataFolder">
@@ -60,6 +60,6 @@
     <Condition Message="缺少 .NET 10 桌面运行时。请先安装（https://dotnet.microsoft.com/download/dotnet/10.0），再重新运行本安装包。">DOTNETDESKTOP OR Installed</Condition>
 
     <UIRef Id="WixUI_InstallDir" />
-    <WixVariable Id="WixUILicenseRtf" Value="staging\license.rtf" />
+    <WixVariable Id="WixUILicenseRtf" Value="assets\license.rtf" />
   </Product>
 </Wix>

@@ -1,0 +1,43 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+    <Fragment>
+        <DirectoryRef Id="INSTALLFOLDER">
+            <Directory Id="dirEF3695E82D79DDF2E520D010B469A107" Name="staging">
+                <Component Id="cmpE0EB4776E24F29ABBECC52157A0B4794" Guid="D3FADE2F-4742-4821-84EE-89AA32531D9A">
+                    <File Id="fil6229356470D9CD233929D8BA8F7EC24D" KeyPath="yes" Source="$(var.StagingDir)\uuyp-sniper.deps.json" />
+                </Component>
+                <Component Id="cmpCA910AE53F9AF21A6479690C4B465BF8" Guid="71D65A54-8418-4630-830B-AA31D14A10DE">
+                    <File Id="filC4C3FED0CCE05C7803DF2C82369F0B9B" KeyPath="yes" Source="$(var.StagingDir)\uuyp-sniper.dll" />
+                </Component>
+                <Component Id="cmp226B9C23DA35F5FFDA5E930DFF049901" Guid="6F345DBB-D3E6-4B66-A080-4554417CEEB5">
+                    <File Id="fil7D976FF9FC04715E59561F03E2291C21" KeyPath="yes" Source="$(var.StagingDir)\uuyp-sniper.exe" />
+                </Component>
+                <Component Id="cmpF8599EAB86BD32FBC935B0B379768B42" Guid="7E610591-77C9-4A54-A49D-75692CD4AC39">
+                    <File Id="fil1B300F601AE95CBAC1DB1B3B5AF9D2D0" KeyPath="yes" Source="$(var.StagingDir)\uuyp-sniper.runtimeconfig.json" />
+                </Component>
+                <Component Id="cmp5253F2088BC9EB4BB16D47254D01093F" Guid="CD50CB1A-C715-4CE9-829E-EB141DE4340B">
+                    <File Id="fil6A2C1765A9B2C1576E5DBCC420A52DA8" KeyPath="yes" Source="$(var.StagingDir)\Wpf.Ui.Abstractions.dll" />
+                </Component>
+                <Component Id="cmpFF6B6313C421E6B7097119EF8ED53B82" Guid="91C87B08-A151-445F-B31C-6D40158E4523">
+                    <File Id="filF30378481F22DBA0E65D222EFE1C3C17" KeyPath="yes" Source="$(var.StagingDir)\Wpf.Ui.dll" />
+                </Component>
+                <Directory Id="dir467B171AB658644CE666DD1D8398BB92" Name="data">
+                    <Component Id="cmp1D35B4B1EC74AF23BD96E38F5EBB2E30" Guid="23C2262F-DAE7-47B1-8FF9-C0BEB64EEDD4">
+                        <File Id="fil8847A2E161E5931D76DE4849BC55F606" KeyPath="yes" Source="$(var.StagingDir)\data\catalog.json" />
+                    </Component>
+                </Directory>
+            </Directory>
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <ComponentGroup Id="AppFiles">
+            <ComponentRef Id="cmpE0EB4776E24F29ABBECC52157A0B4794" />
+            <ComponentRef Id="cmpCA910AE53F9AF21A6479690C4B465BF8" />
+            <ComponentRef Id="cmp226B9C23DA35F5FFDA5E930DFF049901" />
+            <ComponentRef Id="cmpF8599EAB86BD32FBC935B0B379768B42" />
+            <ComponentRef Id="cmp5253F2088BC9EB4BB16D47254D01093F" />
+            <ComponentRef Id="cmpFF6B6313C421E6B7097119EF8ED53B82" />
+            <ComponentRef Id="cmp1D35B4B1EC74AF23BD96E38F5EBB2E30" />
+        </ComponentGroup>
+    </Fragment>
+</Wix>

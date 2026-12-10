@@ -1,15 +1,16 @@
 #!/usr/bin/env bash
 # 一键重建安装包：dotnet build → 重新组装 staging → heat → candle → light
-# 依赖：scratch-qr/wix（WiX 3.11 绿色版，candle/light/heat）
+# 依赖：installer/tools/wix（WiX 3.11 绿色版，先跑 fetch-wix.sh）
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ROOT="$(pwd)"
+ROOTW="$(pwd | sed -E 's#^/([a-zA-Z])/#\1:/#')"   # /d/x → D:/x（MSBuild 只认 Windows 路径）
 WIX="$ROOT/installer/tools/wix"
 [ -x "$WIX/candle.exe" ] || { echo "缺少 WiX，请先运行 installer/fetch-wix.sh"; exit 1; }
-export TMP="$ROOT/.tmp" TEMP="$ROOT/.tmp"
+export TMP="$ROOTW/.tmp" TEMP="$ROOTW/.tmp"
 mkdir -p "$TMP"
 APP="$ROOT/desktop/YouypSniper/bin/Release/app"
-STAGE="$ROOT/installer/staging"
+STAGE="$ROOTW/installer/staging"
 
 echo "[1/5] 构建程序"
 powershell -NoProfile -Command "Get-Process uuyp-sniper -ErrorAction SilentlyContinue | Stop-Process -Force" 2>/dev/null || true
