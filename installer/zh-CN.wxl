@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<WixLocalization Culture="zh-CN" Codepage="936" Language="2052" xmlns="http://schemas.microsoft.com/wix/2006/localization">
+  <String Id="DowngradeError">已安装更新版本，请先卸载后再安装。</String>
+</WixLocalization>

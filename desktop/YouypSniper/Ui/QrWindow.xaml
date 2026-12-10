@@ -1,0 +1,16 @@
+<ui:FluentWindow x:Class="YouypSniper.Ui.QrWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+        Title="扫码登录 — 悠悠有品" Width="430" SizeToContent="Height"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize" ExtendsContentIntoTitleBar="True">
+    <DockPanel>
+        <ui:TitleBar DockPanel.Dock="Top" Title="扫码登录 — 悠悠有品" ShowMinimize="False" ShowMaximize="False"/>
+        <StackPanel Margin="16">
+            <Image x:Name="QrImg" Width="290" Height="290" RenderOptions.BitmapScalingMode="NearestNeighbor"/>
+            <TextBlock x:Name="Status" TextWrapping="Wrap" Margin="0,12,0,0" Opacity="0.6"
+                       Text="请用悠悠有品 App 扫码；确认页勾选【免登录】，token 可用 10 天"/>
+            <ui:Button Content="取消" HorizontalAlignment="Right" Click="OnCancel" Margin="0,12,0,0"/>
+        </StackPanel>
+    </DockPanel>
+</ui:FluentWindow>

@@ -1,0 +1,84 @@
+<ui:FluentWindow x:Class="YouypSniper.Ui.SmsLoginWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+        Title="短信登录" Width="540" Height="330"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" ResizeMode="CanMinimize"
+        ExtendsContentIntoTitleBar="True" KeyDown="OnKeyDownDialog"
+        Background="#FF1E1E1E" Foreground="{DynamicResource TextFillColorPrimaryBrush}">
+    <DockPanel>
+        <ui:TitleBar DockPanel.Dock="Top" Title="短信登录 — 悠悠有品" ShowMinimize="False" ShowMaximize="False"/>
+        <Grid DockPanel.Dock="Bottom" Margin="16,0,16,14">
+            <ui:Button x:Name="RetryBtn" Content="重新获取网关" Icon="{ui:SymbolIcon ArrowSync20}" Click="OnRetry"
+                       HorizontalAlignment="Left" Height="34" Visibility="Collapsed"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <ui:Button x:Name="CheckBtn" Appearance="Primary" Content="检测一次" Icon="{ui:SymbolIcon ArrowSync20}"
+                           Click="OnCheck" MinWidth="110" Height="34" Visibility="Collapsed"/>
+                <ui:Button x:Name="CodeLoginBtn" Appearance="Primary" Content="登录" Icon="{ui:SymbolIcon SignOut24}"
+                           Click="OnCodeLogin" MinWidth="110" Height="34"/>
+                <ui:Button x:Name="DoneBtn" Appearance="Success" Content="完成" Icon="{ui:SymbolIcon Checkmark24}"
+                           Click="OnDone" MinWidth="110" Height="34" Visibility="Collapsed"/>
+                <Button x:Name="CancelBtn" Content="取消" IsCancel="True" MinWidth="80" Height="34" Margin="8,0,0,0"/>
+            </StackPanel>
+        </Grid>
+        <StackPanel Margin="16,4,16,0">
+
+            <Grid Margin="0,0,0,12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="66"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="手机号:" VerticalAlignment="Center" Opacity="0.65"/>
+                <TextBox x:Name="PhoneBox" Grid.Column="1" MaxLength="11"/>
+            </Grid>
+
+            <StackPanel x:Name="CodePanel">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="66"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="验证码:" VerticalAlignment="Center" Opacity="0.65"/>
+                    <TextBox x:Name="CodeBox" Grid.Column="1" MaxLength="6"/>
+                    <ui:Button x:Name="SendCodeBtn" Grid.Column="2" Content="发送验证码" Icon="{ui:SymbolIcon Send20}"
+                               Click="OnSendCode" Margin="8,0,0,0" Height="32"/>
+                </Grid>
+                <TextBlock x:Name="ImgVerifyHint" FontSize="11" Opacity="0.5" Margin="66,6,0,0" TextWrapping="Wrap"
+                           Text="若平台要求图形验证码，会在此显示图片地址（暂未做图形识别）。"/>
+            </StackPanel>
+
+            <StackPanel x:Name="UpPanel" Visibility="Collapsed" x:FieldModifier="internal">
+            <TextBlock Text="① 用你的手机发送下面这条短信" FontWeight="SemiBold" Margin="0,0,0,8"/>
+            <ui:Card Padding="12,10">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="66"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="发送到:" VerticalAlignment="Center" Opacity="0.65"/>
+                        <TextBox x:Name="NumberBox" Grid.Column="1" IsReadOnly="True" FontFamily="Consolas"/>
+                        <ui:Button Grid.Column="2" Content="复制" Icon="{ui:SymbolIcon Copy16}" Click="OnCopy" Margin="8,0,0,0" Height="30"/>
+                    </Grid>
+                    <Grid Margin="0,8,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="66"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="短信内容:" VerticalAlignment="Center" Opacity="0.65"/>
+                        <TextBox x:Name="ContentBox" Grid.Column="1" IsReadOnly="True" FontFamily="Consolas"/>
+                        <ui:Button Grid.Column="2" Content="复制" Icon="{ui:SymbolIcon Copy16}" Click="OnCopyContent" Margin="8,0,0,0" Height="30"/>
+                    </Grid>
+                </StackPanel>
+            </ui:Card>
+
+            <TextBlock Text="② 发完短信后手动点「检测一次」" FontWeight="SemiBold" Margin="0,14,0,8"/>
+            </StackPanel>
+            <TextBlock x:Name="StatusText" Margin="0,12,0,0" FontSize="11.5" TextWrapping="Wrap" Opacity="0.7"
+                       Text="短信送达可能有延迟：没检测到就等几秒再点一次，不会丢已有操作。"/>
+        </StackPanel>
+    </DockPanel>
+</ui:FluentWindow>

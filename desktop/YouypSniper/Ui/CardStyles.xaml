@@ -1,0 +1,239 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
+
+    <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+
+    <!-- 商品图底板：中性灰渐变（不用纯白，深色主题下不刺眼） -->
+    <LinearGradientBrush x:Key="ImagePlateBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#E3E3E3" Offset="0"/>
+        <GradientStop Color="#CDCDCD" Offset="1"/>
+    </LinearGradientBrush>
+
+    <Style x:Key="ZoneCardStyle" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource ControlFillColorDefaultBrush}"/>
+        <Setter Property="BorderBrush" Value="#14FFFFFF"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="8"/>
+        <Setter Property="Margin" Value="0,0,12,12"/>
+        <Setter Property="Width" Value="214"/>
+        <Setter Property="Height" Value="208"/>
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{DynamicResource ControlFillColorSecondaryBrush}"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource ControlStrokeColorDefaultBrush}"/>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="PlusBadge" TargetType="Border">
+        <Setter Property="Width" Value="26"/>
+        <Setter Property="Height" Value="26"/>
+        <Setter Property="CornerRadius" Value="13"/>
+        <Setter Property="Background" Value="#B3000000"/>
+        <Setter Property="HorizontalAlignment" Value="Right"/>
+        <Setter Property="VerticalAlignment" Value="Top"/>
+        <Setter Property="Margin" Value="0,7,7,0"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="#E6000000"/>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- 商品卡：浅灰图区 + 耐久角标 + ★ + 名称/价格行 -->
+    <DataTemplate x:Key="ZoneCardTemplate">
+        <Border Style="{StaticResource ZoneCardStyle}" ToolTip="双击加入监控">
+            <Border.InputBindings>
+                <MouseBinding MouseAction="LeftDoubleClick"
+                              CommandParameter="{Binding}"
+                              Command="{Binding DataContext.CmdAddItem, RelativeSource={RelativeSource AncestorType=ItemsControl}}" />
+            </Border.InputBindings>
+            <StackPanel>
+                <Border Height="124" CornerRadius="8,8,0,0" Background="{DynamicResource ImagePlateBrush}">
+                    <Grid>
+                        <Image Source="{Binding Icon}" Stretch="Uniform" Margin="18,10"/>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="7,7,0,0">
+                            <Border Background="{Binding WearBrush}" CornerRadius="3" Padding="5,1">
+                                <TextBlock Text="{Binding Wear}" FontSize="10" Foreground="White"/>
+                            </Border>
+                            <TextBlock Text="★" FontSize="11" Foreground="#FFC107" Margin="4,0,0,0"
+                                       Visibility="{Binding StarVisibility}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <Border Style="{StaticResource PlusBadge}" ToolTip="加入监控">
+                            <Border.InputBindings>
+                                <MouseBinding MouseAction="LeftClick"
+                                              CommandParameter="{Binding}"
+                                              Command="{Binding DataContext.CmdAddItem, RelativeSource={RelativeSource AncestorType=ItemsControl}}" />
+                            </Border.InputBindings>
+                            <TextBlock Text="+" FontSize="16" FontWeight="Bold" Foreground="White"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-2,0,0"/>
+                        </Border>
+                    </Grid>
+                </Border>
+                <StackPanel Margin="11,8,11,10">
+                    <TextBlock Text="{Binding Name}" FontSize="11.5" TextWrapping="Wrap" Height="30"
+                               TextTrimming="CharacterEllipsis" LineHeight="15"/>
+                    <Grid Margin="0,5,0,0">
+                        <TextBlock Text="{Binding PriceText}" Foreground="#FF6B5B" FontSize="12.5" FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding SubText}" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                   FontSize="10" Opacity="0.45"/>
+                    </Grid>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </DataTemplate>
+
+    <!-- 弹窗右上角关闭按钮 -->
+    <Style x:Key="DialogCloseButton" TargetType="Button">
+        <Setter Property="Width" Value="32"/>
+        <Setter Property="Height" Value="32"/>
+        <Setter Property="Padding" Value="0"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="FontFamily" Value="Segoe Fluent Icons"/>
+        <Setter Property="Content" Value="&#xE8BB;"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="B" CornerRadius="6" Background="{TemplateBinding Background}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="B" Property="Background" Value="#C42B1C"/>
+                            <Setter Property="Foreground" Value="White"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- 筛选 chip -->
+    <Style x:Key="ChipStyle" TargetType="CheckBox">
+        <Setter Property="Margin" Value="0,0,7,7"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="FontSize" Value="11.5"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="CheckBox">
+                    <Border x:Name="B" CornerRadius="11" Padding="10,4"
+                            Background="{DynamicResource ControlFillColorDefaultBrush}"
+                            BorderBrush="#26FFFFFF" BorderThickness="1">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="B" Property="BorderBrush" Value="#66FFFFFF"/>
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="B" Property="Background" Value="{DynamicResource AccentFillColorDefaultBrush}"/>
+                            <Setter TargetName="B" Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}"/>
+                            <Setter Property="Foreground" Value="White"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- 账号行卡 -->
+    <DataTemplate x:Key="AccountRowTemplate">
+        <Border CornerRadius="8" Margin="0,0,0,10" Padding="14,10"
+                Background="{DynamicResource ControlFillColorDefaultBrush}" BorderBrush="#14FFFFFF" BorderThickness="1">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold"/>
+                        <Border CornerRadius="9" Padding="7,1" Background="{Binding StateBrush}" Margin="10,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding ValidText}" FontSize="10.5" Foreground="White"/>
+                        </Border>
+                    </StackPanel>
+                    <TextBlock Text="{Binding UidText}" FontSize="11" Opacity="0.5" Margin="0,5,0,0"/>
+                    <TextBlock Text="{Binding ExpText}" FontSize="11" Opacity="0.45" Margin="0,2,0,0"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <ui:Button Appearance="Transparent" Icon="{ui:SymbolIcon Delete16}" Width="30" Height="30" ToolTip="删除账号"
+                               CommandParameter="{Binding}"
+                               Command="{Binding DataContext.CmdDeleteAccount, RelativeSource={RelativeSource AncestorType=ItemsControl}}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+    </DataTemplate>
+
+    <!-- 任务行卡 -->
+    <DataTemplate x:Key="TaskRowTemplate">
+        <Border CornerRadius="8" Margin="0,0,0,10" Padding="14,10"
+                Background="{DynamicResource ControlFillColorDefaultBrush}"
+                BorderBrush="#14FFFFFF" BorderThickness="1">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <Border Background="Transparent">
+                    <Border.InputBindings>
+                        <MouseBinding MouseAction="LeftClick" CommandParameter="{Binding}"
+                                      Command="{Binding DataContext.CmdOpenTask, RelativeSource={RelativeSource AncestorType=ItemsControl}}" />
+                    </Border.InputBindings>
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <Border CornerRadius="9" Padding="8,2" Background="{Binding StateBrush}" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding StateText}" FontSize="11" Foreground="White"/>
+                            </Border>
+                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding ActivityText}" FontSize="11" Opacity="0.5" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <TextBlock Text="{Binding MetaText}" FontSize="11" Opacity="0.55" Margin="0,6,0,0"/>
+                        <TextBlock Text="{Binding StatsText}" FontSize="11" Opacity="0.45" Margin="0,2,0,0"/>
+                        <TextBlock Text="{Binding TimeText}" FontSize="10.5" Opacity="0.35" Margin="0,2,0,0"/>
+                    </StackPanel>
+                </Border>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <ui:Button Appearance="Success" Content="启动" Icon="{ui:SymbolIcon Play16}" Height="30"
+                               Visibility="{Binding StartVisibility}"
+                               CommandParameter="{Binding}"
+                               Command="{Binding DataContext.CmdStartTask, RelativeSource={RelativeSource AncestorType=ItemsControl}}" />
+                    <ui:Button Appearance="Danger" Content="停止" Icon="{ui:SymbolIcon Stop16}" Height="30"
+                               Visibility="{Binding StopVisibility}"
+                               CommandParameter="{Binding}"
+                               Command="{Binding DataContext.CmdStopTask, RelativeSource={RelativeSource AncestorType=ItemsControl}}" />
+                    <ui:Button Content="详情" Icon="{ui:SymbolIcon Open16}" Height="30" Margin="6,0,0,0"
+                               CommandParameter="{Binding}"
+                               Command="{Binding DataContext.CmdOpenTask, RelativeSource={RelativeSource AncestorType=ItemsControl}}" />
+                    <ui:Button Appearance="Transparent" Icon="{ui:SymbolIcon Delete16}" Width="30" Height="30" Margin="6,0,0,0"
+                               ToolTip="删除任务" IsEnabled="{Binding CanDelete}"
+                               CommandParameter="{Binding}"
+                               Command="{Binding DataContext.CmdDeleteTask, RelativeSource={RelativeSource AncestorType=ItemsControl}}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+    </DataTemplate>
+
+    <!-- 监控目标行卡 -->
+    <DataTemplate x:Key="WatchRowTemplate">
+        <Border CornerRadius="6" Padding="10,6,6,6" Margin="0,0,0,6"
+                Background="{DynamicResource ControlFillColorDefaultBrush}">
+            <Grid>
+                <TextBlock Text="{Binding Display}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,64,0"/>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <ui:Button Appearance="Transparent" Icon="{ui:SymbolIcon Edit20}" Width="28" Height="26" ToolTip="设置这件的磨损"
+                               CommandParameter="{Binding}"
+                               Command="{Binding DataContext.CmdEditWears, RelativeSource={RelativeSource AncestorType=ItemsControl}}" />
+                    <ui:Button Appearance="Transparent" Icon="{ui:SymbolIcon Dismiss16}" Width="28" Height="26" ToolTip="移除"
+                               CommandParameter="{Binding}"
+                               Command="{Binding DataContext.CmdRemoveSkin, RelativeSource={RelativeSource AncestorType=ItemsControl}}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+    </DataTemplate>
+</ResourceDictionary>

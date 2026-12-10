@@ -1,0 +1,223 @@
+<ui:FluentWindow x:Class="YouypSniper.Ui.SkinPickerWindow" ExtendsContentIntoTitleBar="True" KeyDown="OnKeyDownDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+        Title="添加监控饰品 — 悠悠有品" Width="1140" Height="840" MinWidth="960" MinHeight="680"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" ResizeMode="CanMinimize"
+        Background="#FF1E1E1E" Foreground="{DynamicResource TextFillColorPrimaryBrush}">
+    <Window.Resources>
+        <Style x:Key="PickCardStyle" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource ControlFillColorDefaultBrush}"/>
+            <Setter Property="BorderBrush" Value="#14FFFFFF"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Margin" Value="0,0,12,12"/>
+            <Setter Property="Width" Value="196"/>
+            <Setter Property="Height" Value="188"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource ControlFillColorSecondaryBrush}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="PickCardSelectedStyle" TargetType="Border" BasedOn="{StaticResource PickCardStyle}">
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}"/>
+            <Setter Property="BorderThickness" Value="2"/>
+        </Style>
+        <DataTemplate x:Key="ChipTemplate">
+            <CheckBox Style="{StaticResource ChipStyle}" Content="{Binding Name}"
+                      IsChecked="{Binding IsChecked, Mode=TwoWay}" Click="OnFilterChanged"/>
+        </DataTemplate>
+        <DataTemplate x:Key="PickCardTemplate">
+            <Border MouseLeftButtonUp="CardToggled" ToolTip="点击选中/取消">
+                <Border.Style>
+                    <Style TargetType="Border" BasedOn="{StaticResource PickCardStyle}">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                <Setter Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}"/>
+                                <Setter Property="BorderThickness" Value="2"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <StackPanel>
+                    <Border Height="112" CornerRadius="8,8,0,0" Background="{DynamicResource ImagePlateBrush}">
+                        <Grid>
+                            <Image Source="{Binding Icon}" Stretch="Uniform" Margin="16,10,16,22"/>
+                            <Border VerticalAlignment="Bottom" Height="24" Background="#E60F6CD8"
+                                    Visibility="{Binding ImageBadgeVisibility}">
+                                <TextBlock Text="{Binding ImageBadgeText}" Foreground="White" FontSize="10.5"
+                                           FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <Border Background="{Binding WearBrush}" CornerRadius="3" Padding="5,1"
+                                    HorizontalAlignment="Left" VerticalAlignment="Top" Margin="7,7,0,0"
+                                    Visibility="{Binding WearVisibility}">
+                                <TextBlock Text="{Binding Wear}" FontSize="10" Foreground="White"/>
+                            </Border>
+                            <Border Width="20" Height="20" CornerRadius="10"
+                                    Background="{DynamicResource AccentFillColorDefaultBrush}"
+                                    HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,7,7,0"
+                                    Visibility="{Binding IsSelected, Converter={StaticResource BoolToVis}}">
+                                <ui:SymbolIcon Symbol="Checkmark16" FontSize="12" Foreground="White"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                        </Grid>
+                    </Border>
+                    <StackPanel Margin="10,7,10,8">
+                        <TextBlock Text="{Binding Name}" FontSize="11.5" TextWrapping="Wrap" Height="30"
+                                   TextTrimming="CharacterEllipsis" LineHeight="15"/>
+                        <Grid Margin="0,4,0,0">
+                            <TextBlock Text="{Binding PriceText}" Foreground="{Binding PriceBrush}" FontSize="11.5" FontWeight="SemiBold"
+                                       TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Text="{Binding SubText}" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                       FontSize="10" Opacity="0.45"/>
+                        </Grid>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+    </Window.Resources>
+    <DockPanel>
+    <ui:TitleBar DockPanel.Dock="Top" Title="添加监控饰品 — 悠悠有品" ShowMinimize="False" ShowMaximize="False"/>
+    <Grid>
+    <DockPanel Margin="14">
+        <StackPanel DockPanel.Dock="Top">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="数据源:" VerticalAlignment="Center" Margin="0,0,6,0" Opacity="0.7"/>
+                <ComboBox x:Name="SourceBox" Width="150" SelectionChanged="OnSourceChanged">
+                    <ComboBoxItem Content="全部饰品（目录）" IsSelected="True"/>
+                    <ComboBoxItem Content="现在可租"/>
+                </ComboBox>
+                <TextBox x:Name="SearchBox" Width="200" Margin="10,0,0,0" TextChanged="OnSearchChanged" ToolTip="按名称关键词筛选"/>
+                <ComboBox x:Name="CatBox" Width="96" Margin="8,0,0,0" Visibility="Collapsed" SelectionChanged="OnLiveCatChanged">
+                    <ComboBoxItem Content="全部" IsSelected="True"/>
+                    <ComboBoxItem Content="匕首"/>
+                    <ComboBoxItem Content="步枪"/>
+                    <ComboBoxItem Content="手套"/>
+                    <ComboBoxItem Content="手枪"/>
+                    <ComboBoxItem Content="其他"/>
+                </ComboBox>
+                <ui:Button Content="重新加载" Icon="{ui:SymbolIcon ArrowSync20}" Click="OnReload" Margin="8,0,0,0"/>
+                <ui:Button Content="重置筛选" Icon="{ui:SymbolIcon Dismiss16}" Click="OnResetFilter" Margin="8,0,0,0"/>
+                <TextBlock x:Name="LoadStatus" VerticalAlignment="Center" Margin="12,0,0,0" Opacity="0.6" FontSize="11.5"/>
+                <TextBlock x:Name="StatusHint" VerticalAlignment="Center" Margin="12,0,0,0" Opacity="0.75" FontSize="11" Foreground="{DynamicResource AccentFillColorDefaultBrush}"/>
+            </StackPanel>
+
+            <Border Margin="0,10,0,0" Padding="12,10,2,3" CornerRadius="8"
+                    Background="{DynamicResource ControlFillColorDefaultBrush}">
+                <StackPanel>
+                    <Grid x:Name="CatRow" Margin="0,0,0,7">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="46"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="分类" Opacity="0.55" FontSize="11.5" Margin="0,5,0,0"/>
+                        <ItemsControl x:Name="CatChips" Grid.Column="1" ItemTemplate="{StaticResource ChipTemplate}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                        </ItemsControl>
+                    </Grid>
+                    <Grid Margin="0,0,0,7">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="46"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="武器" Opacity="0.55" FontSize="11.5" Margin="0,5,0,0"/>
+                        <ItemsControl x:Name="WeaponChips" Grid.Column="1" ItemTemplate="{StaticResource ChipTemplate}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                        </ItemsControl>
+                    </Grid>
+                    <Grid Margin="0,0,0,4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="46"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="品质" Opacity="0.55" FontSize="11.5" Margin="0,5,0,0"/>
+                        <ItemsControl x:Name="RarityChips" Grid.Column="1" ItemTemplate="{StaticResource ChipTemplate}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                        </ItemsControl>
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+
+        <Border DockPanel.Dock="Bottom" Margin="0,10,0,0" Padding="12,8" CornerRadius="8"
+                Background="{DynamicResource ControlFillColorDefaultBrush}">
+            <StackPanel>
+                <Grid Margin="0,0,0,7">
+                    <TextBlock x:Name="SelTitle" Text="已选 0 款" FontWeight="SemiBold" FontSize="12" VerticalAlignment="Center"/>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <ui:Button Content="清空已选" Icon="{ui:SymbolIcon Dismiss16}" Click="OnClearSelection" Height="26" MinWidth="86"/>
+                    </StackPanel>
+                </Grid>
+                <ScrollViewer MaxHeight="152" VerticalScrollBarVisibility="Auto" Margin="0,0,0,7">
+                    <ItemsControl x:Name="PickedList">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border CornerRadius="6" Padding="8,6" Margin="0,0,0,6"
+                                        Background="{DynamicResource ControlFillColorSecondaryBrush}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="230"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Border Width="3" CornerRadius="2" Margin="0,2,8,2" Background="{Binding KindStrip}"/>
+                                        <Border Grid.Column="0" Width="52" Height="38" CornerRadius="4" Margin="11,0,10,0"
+                                                Background="{DynamicResource ImagePlateBrush}">
+                                            <Image Source="{Binding Icon}" Stretch="Uniform" Margin="4"/>
+                                        </Border>
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,10,0">
+                                            <TextBlock Text="{Binding Name}" FontSize="12" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Text="{Binding KindText}" FontSize="10" Opacity="0.55"
+                                                       Visibility="{Binding KindVisibility}" Margin="0,1,0,0"/>
+                                        </StackPanel>
+                                        <ItemsControl Grid.Column="2" ItemsSource="{Binding Wears}" VerticalAlignment="Center">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <CheckBox Style="{StaticResource ChipStyle}" Content="{Binding Name}"
+                                                              FontSize="10.5" Margin="0,0,6,0"
+                                                              IsChecked="{Binding IsChecked, Mode=TwoWay}"/>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                        <ui:Button Grid.Column="3" Appearance="Transparent" Icon="{ui:SymbolIcon Dismiss16}"
+                                                   Width="28" Height="26" ToolTip="移出已选" Click="OnRemoveRow" Tag="{Binding}"/>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+                <Grid>
+                    <TextBlock x:Name="CountText" VerticalAlignment="Center" Opacity="0.7"/>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <ui:Button x:Name="ConfirmBtn" Appearance="Primary" Content="确认添加" Icon="{ui:SymbolIcon Checkmark24}"
+                                   Click="OnConfirm" MinWidth="104" Height="34" IsEnabled="False"/>
+                        <ui:Button Content="取消" Click="OnCancel" Margin="8,0,0,0" MinWidth="80" Height="34"/>
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <ScrollViewer x:Name="CardsScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                      Margin="0,10,0,0" ScrollChanged="CardsScroll_ScrollChanged">
+            <ItemsControl x:Name="Cards" ItemTemplate="{StaticResource PickCardTemplate}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+            </ItemsControl>
+        </ScrollViewer>
+    </DockPanel>
+    </Grid>
+    </DockPanel>
+</ui:FluentWindow>

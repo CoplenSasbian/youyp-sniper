@@ -1,0 +1,38 @@
+{
+  "credentials": {
+    "tokenFile": "reference/token_app.txt",
+    "sidFile": "reference/sid.txt"
+  },
+  "activity": {
+    "default": "AC100002"
+  },
+  "match": {
+    "skins": [
+      "蝴蝶刀|传说",
+      "M9刺刀|渐变之色"
+    ],
+    "wears": [
+      "崭新出厂",
+      "略有磨损"
+    ]
+  },
+  "categoryPriority": [
+    "CSGO_Type_Knife",
+    "CSGO_Type_Rifle",
+    "Type_Hands",
+    "CSGO_Type_Pistol",
+    "__OTHER__"
+  ],
+  "poll": {
+    "intervalMs": 5000,
+    "pageSize": 20,
+    "burstIntervalMs": 2000
+  },
+  "order": {
+    "maxTryPerTemplate": 3
+  },
+  "notify": {
+    "barkUrl": "",
+    "bell": true
+  }
+}

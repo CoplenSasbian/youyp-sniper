@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*"
+           Name="悠悠有品免费租狙击助手"
+           Language="2052"
+           Codepage="936"
+                      Version="1.0.0"
+           Manufacturer="youyp-sniper"
+           UpgradeCode="7E3B7A24-5C1D-4C8E-9A31-5F2B8D6E4A10">
+    <Package InstallerVersion="500" SummaryCodepage="936" Compressed="yes" InstallScope="perUser" Platform="x64"
+             Description="悠悠有品免费租狙击助手" Comments="个人学习用途" />
+    <MajorUpgrade DowngradeErrorMessage="已安装更新版本，请先卸载。" />
+    <MediaTemplate EmbedCab="yes" />
+
+    <Property Id="ARPPRODUCTICON" Value="AppIcon" />
+    <Property Id="WIXUI_INSTALLDIR" Value="INSTALLFOLDER" />
+    <Property Id="DESKTOPSHORTCUT" Value="1" />
+
+    <Icon Id="AppIcon" SourceFile="staging\app.ico" />
+
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="LocalAppDataFolder">
+        <Directory Id="ProgramsFolder" Name="Programs">
+          <Directory Id="INSTALLFOLDER" Name="YouypSniper" />
+        </Directory>
+      </Directory>
+      <Directory Id="ProgramMenuFolder">
+        <Directory Id="AppMenuFolder" Name="悠悠有品狙击助手" />
+      </Directory>
+      <Directory Id="DesktopFolder" />
+    </Directory>
+
+    <DirectoryRef Id="AppMenuFolder">
+      <Component Id="StartMenuShortcut" Guid="B1C2D3E4-0000-4000-8000-000000000001">
+        <Shortcut Id="AppStartMenu" Name="悠悠有品狙击助手" Description="免费租狙击助手"
+                  Target="[INSTALLFOLDER]uuyp-sniper.exe" WorkingDirectory="INSTALLFOLDER" Icon="AppIcon" />
+        <RemoveFolder Id="RemoveAppMenuFolder" On="uninstall" />
+        <RegistryValue Root="HKCU" Key="Software\youyp-sniper" Name="installed" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
+
+    <DirectoryRef Id="DesktopFolder">
+      <Component Id="DesktopShortcut" Guid="B1C2D3E4-0000-4000-8000-000000000002">
+        <Shortcut Id="AppDesktop" Name="悠悠有品狙击助手" Description="免费租狙击助手"
+                  Target="[INSTALLFOLDER]uuyp-sniper.exe" WorkingDirectory="INSTALLFOLDER" Icon="AppIcon" />
+        <RegistryValue Root="HKCU" Key="Software\youyp-sniper" Name="desktop" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
+
+    <Feature Id="Main" Title="主程序" Level="1" Absent="disallow">
+      <ComponentGroupRef Id="AppFiles" />
+      <ComponentRef Id="StartMenuShortcut" />
+      <ComponentRef Id="DesktopShortcut" />
+    </Feature>
+
+    <!-- 需要 .NET 10 桌面运行时 -->
+    <Property Id="DOTNETDESKTOP">
+      <DirectorySearch Id="SearchDotNetDesktop" Path="[ProgramFiles64Folder]dotnet\shared\Microsoft.WindowsDesktop.App" Depth="0" />
+    </Property>
+    <Condition Message="缺少 .NET 10 桌面运行时。请先安装（https://dotnet.microsoft.com/download/dotnet/10.0），再重新运行本安装包。">DOTNETDESKTOP OR Installed</Condition>
+
+    <UIRef Id="WixUI_InstallDir" />
+    <WixVariable Id="WixUILicenseRtf" Value="staging\license.rtf" />
+  </Product>
+</Wix>
