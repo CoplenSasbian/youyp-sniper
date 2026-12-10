@@ -21,9 +21,10 @@ mkdir -p "$STAGE/data"
 cp -f "$APP"/uuyp-sniper.exe "$APP"/uuyp-sniper.dll "$APP"/uuyp-sniper.deps.json \
       "$APP"/uuyp-sniper.runtimeconfig.json "$APP"/Wpf.Ui.dll "$APP"/Wpf.Ui.Abstractions.dll "$STAGE"/
 cp -f "$ROOT/data/catalog.json" "$STAGE/data/"
+cp -f "$ROOT/config.example.json" "$STAGE/config.json"
 
 echo "[3/5] 采集文件清单"
-"$WIX/heat.exe" dir "$STAGE" -cg AppFiles -dr INSTALLFOLDER -gg -g1 -sfrag -sreg -scom -ke \
+"$WIX/heat.exe" dir "$STAGE" -cg AppFiles -dr INSTALLFOLDER -gg -g1 -sfrag -sreg -scom -ke -srd \
   -var var.StagingDir -out "$ROOT/installer/files.wxs" > /dev/null
 
 echo "[4/5] 编译"
@@ -35,5 +36,5 @@ echo "[5/5] 链接（-sval：跳过 ICE 校验，沙箱/CI 无安装服务时需
 "$WIX/light.exe" -nologo -sval -ext WixUIExtension -loc zh-CN.wxl -cultures:zh-CN \
   product.wixobj files.wixobj -o youyp-sniper.msi
 mkdir -p "$ROOT/dist"
-cp -f youyp-sniper.msi "$ROOT/dist/youyp-sniper-1.0.1.msi"
-ls -lh "$ROOT/dist/youyp-sniper-1.0.1.msi"
+cp -f youyp-sniper.msi "$ROOT/dist/youyp-sniper-1.0.2.msi"
+ls -lh "$ROOT/dist/youyp-sniper-1.0.2.msi"
