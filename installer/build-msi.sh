@@ -30,11 +30,11 @@ echo "[3/5] 采集文件清单"
 echo "[4/5] 编译"
 cd "$ROOT/installer"
 rm -f ./*.wixobj youyp-sniper.msi
-"$WIX/candle.exe" -nologo -ext WixUIExtension -dStagingDir="$STAGE" product.wxs files.wxs
+"$WIX/candle.exe" -nologo -ext WixUIExtension -ext WixUtilExtension -dStagingDir="$STAGE" product.wxs files.wxs
 
 echo "[5/5] 链接（-sval：跳过 ICE 校验，沙箱/CI 无安装服务时需要）"
-"$WIX/light.exe" -nologo -sval -ext WixUIExtension -loc zh-CN.wxl -cultures:zh-CN \
+"$WIX/light.exe" -nologo -sval -ext WixUIExtension -ext WixUtilExtension -loc zh-CN.wxl -cultures:zh-CN \
   product.wixobj files.wixobj -o youyp-sniper.msi
 mkdir -p "$ROOT/dist"
-cp -f youyp-sniper.msi "$ROOT/dist/youyp-sniper-1.0.2.msi"
-ls -lh "$ROOT/dist/youyp-sniper-1.0.2.msi"
+cp -f youyp-sniper.msi "$ROOT/dist/youyp-sniper-1.0.3.msi"
+ls -lh "$ROOT/dist/youyp-sniper-1.0.3.msi"
