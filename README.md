@@ -26,7 +26,11 @@ nuget-local/              离线 NuGet 源（WPF-UI 及其依赖）
 
 下载 Release 里的 portable.zip，解压到任意目录（例如 D:\YouypSniper），双击 uuyp-sniper.exe 即可。不需要管理员权限、不需要安装，config.json 与 data/ 已随包附带。
 
-**方式二：MSI 安装包**
+**方式二：setup.exe（IExpress 自解压，需要可写临时目录）**
+
+双击 `youyp-sniper-x.y.z-setup.exe`，同样装到用户目录并创建快捷方式。
+
+**方式三：MSI 安装包（需要 Windows Installer 与可写临时目录）**
 
 按用户安装到 %LOCALAPPDATA%\Programs\YouypSniper，创建开始菜单与桌面快捷方式，卸载时连同运行数据一起清除。
 
