@@ -31,6 +31,8 @@ nuget-local/              离线 NuGet 源（WPF-UI 及其依赖）
 按用户安装到 %LOCALAPPDATA%\Programs\YouypSniper，创建开始菜单与桌面快捷方式，卸载时连同运行数据一起清除。
 
 > 已知限制：MSI 依赖 Windows Installer 服务。若安装时报“写入安装信息时出错”，请改用方式一。
+>
+> 若系统临时目录（%TEMP%）不可写，MSI 与 setup.exe 都会失败——它们都要往临时目录写东西。此时请用 ZIP：解压到任意可写目录，双击 uuyp-sniper.exe 直接运行，或运行其中的 install.bat 安装（该脚本只用 copy/mkdir，不碰临时目录）。
 
 **前置条件**：.NET 10 桌面运行时。缺失时程序启动会弹标准提示并给出下载地址。
 ## 构建与运行
