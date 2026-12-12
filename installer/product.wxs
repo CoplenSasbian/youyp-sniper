@@ -5,7 +5,7 @@
            Name="悠悠有品免费租狙击助手"
            Language="2052"
            Codepage="936"
-                      Version="1.0.8"
+                      Version="1.0.9"
            Manufacturer="youyp-sniper"
            UpgradeCode="7E3B7A24-5C1D-4C8E-9A31-5F2B8D6E4A10">
     <Package InstallerVersion="500" SummaryCodepage="936" Compressed="yes" InstallScope="perUser" InstallPrivileges="limited" Platform="x64"

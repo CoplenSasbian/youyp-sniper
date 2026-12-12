@@ -82,15 +82,51 @@ public static class Order
     }
 
     /// <summary>6.3 下单 body（实测出单模板，三条铁律内建：无 commodityList、有 spuId、全用快照值）。</summary>
-    public static object BuildOrderBody(JsonNode snap, Listing listing, long templateId, string activityCode)
+    /// <summary>快照顶层字段名，便于确认免费租券/活动字段是否随快照下发。</summary>
+    public static string Describe(JsonNode? snap)
     {
+        if (snap is not JsonObject o) return "(非对象)";
+        var keys = o.Select(kv => kv.Key).ToList();
+        var couponish = o.Where(kv => kv.Key.Contains("coupon", StringComparison.OrdinalIgnoreCase)
+                                    || kv.Key.Contains("activity", StringComparison.OrdinalIgnoreCase))
+                         .Select(kv => kv.Key + "=" + Api.Trunc(kv.Value?.ToJsonString() ?? "null", 80));
+        string s = string.Join(",", keys);
+        string c = string.Join(" | ", couponish);
+        return c.Length > 0 ? s + "  【券/活动】" + c : s;
+    }
+
+    /// <summary>从快照里找可用的免费租券与活动标识；找不到返回空串。</summary>
+    public static (string CouponNo, long ActivityId, string ActivityList) PickCoupon(JsonNode? snap)
+    {
+        if (snap is not JsonObject o) return ("", 0, "");
+        string coupon = (string?)o["couponNoV2"] ?? (string?)o["couponNo"] ?? "";
+        long actId = NumOf(o["activityId"], 0);
+        string list = o["activityList"]?.ToJsonString() ?? "";
+        if (coupon.Length == 0 && o["couponList"] is JsonArray arr && arr.Count > 0)
+        {
+            coupon = (string?)arr[0]?["couponNo"] ?? (string?)arr[0]?["couponNoV2"] ?? "";
+        }
+        return (coupon, actId, list == "[]" ? "" : list);
+    }
+
+    /// <summary>下单体：优先用算价结果的券/活动/价格（免费租＝券抵扣后单元价 0）。</summary>
+    public static object BuildOrderBody(JsonNode snap, Listing listing, long templateId, string activityCode, JsonNode? price = null)
+    {
+        var (couponNo, activityId, activityListJson) = PickCoupon(snap);
+        var (pCoupon, pActId, pUnit, pPay, pDiscount) = PickPrice(price);
+        if (price != null)
+        {
+            if (pCoupon.Length > 0) couponNo = pCoupon;
+            if (pActId > 0) activityId = pActId;
+        }
         var info = snap["commodityInfo"];
         long leaseDays = NumOf(info?["commodityLeaseMinDays"], 8);
         long leaseMaxDays = NumOf(info?["commodityLeaseMaxDays"], 30);
         long unitPrice = NumOf(snap["unitPrice"], 0);
         long depositAmount = NumOf(info?["commodityLeaseDeposit"], 0);
         long depositModel = NumOf(snap["depositModel"], 1);
-        long payAmount = NumOf(snap["payLeaseAmount"], NumOf(snap["totalLeaseAmount"], 0));
+        long payAmount = price != null ? pPay : NumOf(snap["payLeaseAmount"], NumOf(snap["totalLeaseAmount"], 0));
+        long payUnit = price != null ? pUnit : unitPrice;
         return new
         {
             commodityId = listing.Id,
@@ -98,13 +134,13 @@ public static class Order
             commodityListType = 0,
             leaseDays,
             leaseMaxDays,
-            unitPrice,
+            unitPrice = payUnit,
             depositAmount,
             depositModel,
             subsidyUnitPrice = "",
             compensationAmount = "",
-            couponNoV2 = "",
-            couponDiscountAmountV2 = 0,
+            couponNoV2 = couponNo,
+            couponDiscountAmountV2 = pDiscount,
             creditPowersCouponNo = "",
             creditPowersCouponDiscountAmount = 0,
             creditPowersDiscountPrice = 0,
@@ -127,11 +163,49 @@ public static class Order
             pageCode = "commodityDetail",
             requestVersion = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
             activityCode = activityCode ?? "",
-            activityId = "",
-            activityList = Array.Empty<object>(),
+            activityId = activityId > 0 ? activityId.ToString() : "",
+            activityList = activityListJson.Length > 0 ? (object)JsonNode.Parse(activityListJson)! : Array.Empty<object>(),
             collocationInfo = new { },
             scene = "",
         };
+    }
+
+    /// <summary>算价（结算台）：useCoupon=true 时返回可用的免费租券与活动价。</summary>
+    public static async Task<(JsonNode? Data, int Code, string Raw)> CountPriceAsync(Api api, long commodityId,
+        long leaseDays, long uid, string activityCode, IReadOnlyDictionary<string, string> headers,
+        Action<string>? trace = null, CancellationToken ct = default)
+    {
+        var body = new
+        {
+            commodityId,
+            commodityListType = 0,
+            leaseDays,
+            sourceChannel = "app",
+            userId = uid.ToString(),
+            activityCode = activityCode ?? "",
+            activityId = "",
+            couponNo = "",
+            useCoupon = true,
+            collocationInfo = new { },
+        };
+        var j = await api.SendAsync(Api.ApiBase + "/api/youpin/bff/cashier/lease/count/price", body, headers, "POST", true, ct);
+        if (j == null) return (null, -1, "null");
+        int code = Api.CodeOf(j);
+        string raw = j.ToJsonString();
+        trace?.Invoke("  算价 code=" + code + " " + Api.Trunc(raw, 260));
+        return (code == 0 ? j["data"] : null, code, raw);
+    }
+
+    /// <summary>从算价结果取券号/活动 ID/价格，供下单体使用。</summary>
+    public static (string CouponNo, long ActivityId, long UnitPrice, long PayAmount, long CouponDiscount) PickPrice(JsonNode? price)
+    {
+        if (price is not JsonObject o) return ("", 0, 0, 0, 0);
+        string coupon = (string?)o["couponInfo"]?["couponNo"] ?? "";
+        long actId = NumOf(o["activityId"], 0);
+        long unit = NumOf(o["unitPrice"], 0);
+        long pay = NumOf(o["payLeaseAmount"], NumOf(o["totalLeaseAmount"], 0));
+        long disc = NumOf(o["couponDiscountAmount"], 0);
+        return (coupon, actId, unit, pay, disc);
     }
 
     public sealed record OrderResult(string Kind, JsonNode? Raw, string OrderId, string? PayString, string SceneCode, string Tip);
@@ -197,7 +271,16 @@ public static class Order
                 lastFail = "快照 code=" + snapCode;
                 continue;
             }
-            var body = BuildOrderBody(snapData, l, item.TemplateId, activityCode);
+            T("  快照字段: " + Describe(snapData));
+            long leaseDaysForPrice = NumOf(snapData["commodityInfo"]?["commodityLeaseMinDays"], 8);
+            var (priceData, priceCode, _) = await CountPriceAsync(api, l.Id, leaseDaysForPrice, uid, activityCode, headers, trace, ct);
+            T(priceData != null
+                ? "  算价结果: 券=" + ((string?)priceData["couponInfo"]?["couponNo"] ?? "无")
+                  + " 活动=" + ((string?)priceData["activityId"]?.ToString() ?? "无")
+                  + " 单元价=" + NumOf(priceData["unitPrice"], -1)
+                  + " 应付租金=" + NumOf(priceData["payLeaseAmount"], -1)
+                : "  算价失败 code=" + priceCode);
+            var body = BuildOrderBody(snapData, l, item.TemplateId, activityCode, priceData);
             var res = await CreateOrderAsync(api, body, headers, ct);
             if (res.Kind == "remind" && res.SceneCode.Length > 0)
             {

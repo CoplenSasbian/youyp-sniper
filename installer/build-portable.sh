@@ -7,7 +7,7 @@ ROOTW="$(pwd | sed -E 's#^/([a-zA-Z])/#\1:/#')"
 export TMP="$ROOTW/.tmp" TEMP="$ROOTW/.tmp"; mkdir -p "$TMP"
 APP="$ROOT/desktop/YouypSniper/bin/Release/app"
 STAGE="$ROOT/dist/portable-src"
-VER="1.0.8"
+VER="1.0.9"
 
 echo "[1/3] 构建程序"
 (cd desktop/YouypSniper && dotnet build -c Release -o bin/Release/app | grep -E "error|已成功" | head -2)
