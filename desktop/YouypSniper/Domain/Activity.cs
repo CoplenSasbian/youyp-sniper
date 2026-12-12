@@ -13,6 +13,65 @@ public static class Activity
 {
     public sealed record ActInfo(string Code, string Name);
 
+    /// <summary>免费租准备：查券专区 → 兑换一张可用的免费租券（服务端状态变更，兑换后算价才有券可用）。</summary>
+    public static async Task<bool> PrepareFreeRentAsync(Api api, string activityCode,
+        IReadOnlyDictionary<string, string> headers, Action<string>? trace = null, CancellationToken ct = default)
+    {
+        try
+        {
+            var zone = await api.SendAsync(Api.ApiBase + "/api/youpin/service-activity/activity/certification/weekFreeRentCouponZonePage",
+                new { activityCode }, headers, "POST", false, ct);
+            int zc = Api.CodeOf(zone);
+            string zraw = zone?.ToJsonString() ?? "";
+            trace?.Invoke("  券专区 code=" + zc + " " + Api.Trunc(zraw, 300));
+            var list = zone?["data"]?["receiveCouponList"] as JsonArray;
+            if (list == null || list.Count == 0)
+            {
+                trace?.Invoke("  券专区无可兑换券");
+                return false;
+            }
+
+            foreach (var c in list)
+            {
+                if ((bool?)c?["hasCoupon"] == true) continue;
+                var open = (bool?)c?["isOpenForExchange"];
+                long can = (long?)c?["canExchangeNums"] ?? 0;
+                if (open == false || (open == null && can <= 0)) continue;
+
+                string amount = (string?)c?["couponAmount"] ?? "";
+                string tpl = (string?)c?["couponTemplateCode"] ?? "";
+                bool newUser = (bool?)c?["newUser"] ?? false;
+                long nums = can > 0 ? can : ((long?)c?["qualificationNums"] ?? 1);
+                if (tpl.Length == 0)
+                {
+                    trace?.Invoke("  券模板码为空，跳过：" + (string?)c?["couponName"]);
+                    continue;
+                }
+
+                var body = new
+                {
+                    activityCode,
+                    couponAmount = amount,
+                    couponTemplateCode = tpl,
+                    newUser,
+                    nums = nums.ToString(),
+                };
+                var ex = await api.SendAsync(Api.ApiBase + "/api/youpin/service-activity/activity/certification/exchange/coupon",
+                    body, headers, "POST", false, ct);
+                int ec = Api.CodeOf(ex);
+                trace?.Invoke("  兑换券 code=" + ec + " " + Api.Trunc(ex?.ToJsonString() ?? "", 300));
+                if (ec == 0) return true;
+            }
+            trace?.Invoke("  没有可兑换的券");
+            return false;
+        }
+        catch (Exception ex2)
+        {
+            trace?.Invoke("  免费租准备异常: " + ex2.Message);
+            return false;
+        }
+    }
+
     public sealed record QualResult(bool Ok, int Code, int Nums, string Amount, bool Received, string Endpoint, string Raw);
 
     public static async Task<List<ActInfo>> ListActivitiesAsync(Api api, IReadOnlyDictionary<string, string> headers, CancellationToken ct = default)

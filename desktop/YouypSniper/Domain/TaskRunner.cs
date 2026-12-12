@@ -52,6 +52,13 @@ public sealed class TaskRunner
         log("任务启动：活动=" + def.Activity + " 目标=" + def.Wish.Count + " 款"
             + (def.DryRun ? "（干跑，不下单）" : "") + " 锁 1 单即止 / " + def.MaxMinutes + " 分钟上限");
 
+        if (!def.DryRun)
+        {
+            log("免费租准备：查询券专区并兑换资格…");
+            bool ok = await Activity.PrepareFreeRentAsync(_api, def.Activity, headers, log, ct);
+            log(ok ? "免费租准备完成：券已兑换，算价应显示 0 元" : "免费租准备未成功：本次下单可能仍按原价（详见上方日志）");
+        }
+
         try
         {
             while (!ct.IsCancellationRequested && DateTime.Now < deadline && _rec.Orders < 1)
