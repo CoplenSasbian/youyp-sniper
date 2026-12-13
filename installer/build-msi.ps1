@@ -21,7 +21,7 @@ Stop-RunningApp
 
 "[1/5] 发布到 staging"
 Publish-App $proj $stage
-Prepare-Stage $stage (Join-Path $root 'config.example.json')
+Prepare-Stage $stage
 
 "[2/5] 采集文件清单"
 & (Join-Path $wix 'heat.exe') dir $stage -cg AppFiles -dr INSTALLFOLDER -gg -g1 -sfrag -sreg -scom -ke -srd `

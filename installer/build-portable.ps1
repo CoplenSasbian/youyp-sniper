@@ -16,7 +16,7 @@ Stop-RunningApp
 
 "[1/3] 发布"
 Publish-App $proj $stage
-Prepare-Stage $stage (Join-Path $root 'config.example.json')
+Prepare-Stage $stage
 
 "[2/3] 打包 zip"
 $dist = Join-Path $root 'dist'

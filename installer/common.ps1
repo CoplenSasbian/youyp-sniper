@@ -24,16 +24,18 @@ function Publish-App {
   if ($LASTEXITCODE -ne 0) { throw "dotnet publish 失败（退出码 $LASTEXITCODE）" }
 }
 
-# 去掉调试/本机运行痕迹，并补上首次运行需要的 config.json
+# 去掉调试/本机运行痕迹。注意：不打包 config.json（只有 config.example.json），
+# 否则升级时安装包会用默认配置覆盖用户改过的设置；程序找不到 config.json 会自己用示例 + 保存。
 function Prepare-Stage {
-  param([string]$Stage, [string]$ExampleConfig)
+  param([string]$Stage)
   Get-ChildItem $Stage -Filter '*.pdb' -File | Remove-Item -Force -ErrorAction SilentlyContinue
-  foreach ($f in 'startup.log', 'notify.log', 'shellopen.log') {
+  foreach ($f in 'startup.log', 'notify.log', 'shellopen.log', 'config.json') {
     Remove-Item (Join-Path $Stage $f) -Force -ErrorAction SilentlyContinue
   }
   foreach ($d in 'accounts', 'tasks', 'cache', 'device') {
     Remove-Item (Join-Path $Stage $d) -Recurse -Force -ErrorAction SilentlyContinue
   }
-  $cfg = Join-Path $Stage 'config.json'
-  if (-not (Test-Path $cfg)) { Copy-Item $ExampleConfig $cfg -Force }
+  if (-not (Test-Path (Join-Path $Stage 'config.example.json'))) {
+    throw "staging 里缺少 config.example.json"
+  }
 }
