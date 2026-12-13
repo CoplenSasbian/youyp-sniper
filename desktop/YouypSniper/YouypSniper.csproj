@@ -13,7 +13,11 @@
     <!-- exe/任务栏图标；窗口标题栏读的是下面的 AvaloniaResource -->
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <Version>1.1.0</Version>
+    <!-- 文件属性里只留版本号，不带 +<commit> 后缀，保证打包结果稳定 -->
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <Product>悠悠有品免费租狙击助手</Product>
+    <!-- 托盘气泡/系统通知里显示的程序名（exe 的 FileDescription） -->
+    <AssemblyTitle>悠悠有品免费租狙击助手</AssemblyTitle>
     <Description>Avalonia 版悠悠有品免费租狙击助手（个人学习用途）</Description>
   </PropertyGroup>
 

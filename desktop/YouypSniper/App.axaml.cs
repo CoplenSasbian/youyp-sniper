@@ -58,6 +58,12 @@ public partial class App : Application
                 Trace("startup FAILED: " + ex);
                 throw;
             }
+
+            // 退出时把托盘图标收掉，避免留下残影
+            desktop.Exit += (_, __) =>
+            {
+                try { YouypSniper.Domain.DesktopNotify.Shutdown(); } catch { }
+            };
         }
         base.OnFrameworkInitializationCompleted();
     }

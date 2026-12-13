@@ -20,7 +20,7 @@ Domain/      协议层（与界面无关，可单独复用）
   Accounts.cs     多账号
 Views/       Avalonia 窗口（任务 / 账号 / 设置 / 新建任务 / 选皮肤 / 扫码 / 短信 / 详情）
 Services/    启动上下文 AppCtx、窗口尺寸适配、深色标题栏
-Compat/      ImageStore（图片缓存）、DesktopNotify（通知，当前只写日志）、Qr（二维码编码）
+Compat/      ImageStore（图片缓存）、DesktopNotify（Win32 托盘气泡通知）、Qr（二维码编码）
 Assets/      应用图标
 ```
 

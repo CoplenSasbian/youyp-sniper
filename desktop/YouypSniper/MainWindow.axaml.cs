@@ -250,6 +250,15 @@ public partial class MainWindow : Window
         DataText.Text += " · 已保存";
     }
 
+    void OnTestNotify(object? sender, RoutedEventArgs e)
+    {
+        DesktopNotify.Show("测试通知",
+            "悠悠有品免费租狙击助手 · 通知正常，锁单成功时会这样提醒你",
+            line => NotifyHint.Text = line,
+            () => Activate());
+        if (string.IsNullOrEmpty(NotifyHint.Text)) NotifyHint.Text = "已发送，看看右下角";
+    }
+
     void OnOpenDir(object? sender, RoutedEventArgs e)
     {
         if (!ShellOpen.OpenFolder(Paths.Root))

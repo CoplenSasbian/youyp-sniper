@@ -180,6 +180,14 @@
                 </StackPanel>
                 <Button Classes="tool" Content="保存为默认" Click="OnSaveDefaults" HorizontalAlignment="Left"/>
 
+                <TextBlock Text="桌面通知" FontWeight="SemiBold" Margin="0,10,0,0"/>
+                <TextBlock Classes="dim" TextWrapping="Wrap"
+                           Text="锁单成功、任务结束时弹 Windows 通知（走系统托盘，任务详情里的日志也会记一条）。"/>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button Classes="tool" Content="发送测试通知" Click="OnTestNotify"/>
+                    <TextBlock x:Name="NotifyHint" Classes="dim" VerticalAlignment="Center"/>
+                </StackPanel>
+
                 <TextBlock Text="数据与缓存" FontWeight="SemiBold" Margin="0,10,0,0"/>
                 <TextBlock x:Name="DataText" Classes="dim"/>
                 <StackPanel Orientation="Horizontal" Spacing="8">
