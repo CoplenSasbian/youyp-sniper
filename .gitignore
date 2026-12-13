@@ -42,3 +42,7 @@ src/
 package.json
 SPEC.md
 cleanup.ps1
+
+# ---- 根目录的临时截图/脚本（agent 调试产物）----
+_*.png
+_*.ps1
