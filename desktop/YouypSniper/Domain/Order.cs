@@ -63,15 +63,51 @@ public static class Order
         return list;
     }
 
+    /// <summary>0 元租商品的挂单列表（普通租赁列表拿不到 0 元挂单）。</summary>
+    public static async Task<(List<Listing> Items, int Code, string Raw)> ZeroRentListingsAsync(Api api, long templateId, long uid,
+        string sid, IReadOnlyDictionary<string, string> headers, CancellationToken ct = default)
+    {
+        var body = new
+        {
+            hasLease = "true",
+            haveBuZhangType = 0,
+            listSortType = "2",
+            listType = 30,
+            mergeFlag = 0,
+            pageIndex = 1,
+            pageSize = 10,
+            sortType = "1",
+            sortTypeKey = "LEASE_DEFAULT",
+            status = "20",
+            stickerAbrade = 0,
+            stickersIsSort = false,
+            templateId = templateId.ToString(),
+            ultraLongLeaseMoreZones = 0,
+            userId = uid,
+            Sessionid = sid,
+        };
+        var j = await api.SendAsync(Api.ApiBase + "/api/homepage/v2/detail/commodity/list/zero/rent", body, headers, "POST", false, ct);
+        int code = Api.CodeOf(j);
+        var list = new List<Listing>();
+        var arr = j?["Data"]?["CommodityList"] as JsonArray ?? j?["data"]?["commodityList"] as JsonArray;
+        if (arr != null)
+            foreach (var c in arr)
+            {
+                var idNode = c?["Id"] ?? c?["id"];
+                if (idNode != null) list.Add(new Listing((long)idNode));
+            }
+        return (list, code, j?.ToJsonString() ?? "");
+    }
+
     /// <summary>6.2 服务端快照（信封）。返回 data 与状态码，便于定位失败原因。</summary>
     public static async Task<(JsonNode? Data, int Code, string Raw)> SnapshotAsync(Api api, long commodityId, long uid, string activityCode,
-        IReadOnlyDictionary<string, string> headers, CancellationToken ct = default)
+        IReadOnlyDictionary<string, string> headers, string sourceChannel = "app", CancellationToken ct = default)
     {
         var body = new
         {
             commodityId,
             commodityListType = 0,
-            sourceChannel = "app",
+            sourceChannel = sourceChannel,
             userId = uid.ToString(),
             activityCode = activityCode ?? "",
         };
@@ -110,7 +146,7 @@ public static class Order
     }
 
     /// <summary>下单体：优先用算价结果的券/活动/价格（免费租＝券抵扣后单元价 0）。</summary>
-    public static object BuildOrderBody(JsonNode snap, Listing listing, long templateId, string activityCode, JsonNode? price = null)
+    public static object BuildOrderBody(JsonNode snap, Listing listing, long templateId, string activityCode, JsonNode? price = null, string sourceChannel = "app")
     {
         var (couponNo, activityId, activityListJson) = PickCoupon(snap);
         var (pCoupon, pActId, pUnit, pPay, pDiscount) = PickPrice(price);
@@ -126,6 +162,8 @@ public static class Order
         long depositAmount = NumOf(info?["commodityLeaseDeposit"], 0);
         long depositModel = NumOf(snap["depositModel"], 1);
         long payAmount = price != null ? pPay : NumOf(snap["payLeaseAmount"], NumOf(snap["totalLeaseAmount"], 0));
+        long finalPrice = price != null ? NumOf(price["finalPrice"], -1) : -1;
+        if (finalPrice >= 0) payAmount = finalPrice;
         long payUnit = price != null ? pUnit : unitPrice;
         return new
         {
@@ -159,7 +197,7 @@ public static class Order
             easyAdText = "",
             economicalTaskConfig = "",
             payList = new object[] { new { amount = payAmount, channelId = "", payChannel = 1, payType = 1 } },
-            sourceChannel = "app",
+            sourceChannel = sourceChannel,
             pageCode = "commodityDetail",
             requestVersion = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
             activityCode = activityCode ?? "",
@@ -173,27 +211,41 @@ public static class Order
     /// <summary>算价（结算台）：useCoupon=true 时返回可用的免费租券与活动价。</summary>
     public static async Task<(JsonNode? Data, int Code, string Raw)> CountPriceAsync(Api api, long commodityId,
         long leaseDays, long uid, string activityCode, IReadOnlyDictionary<string, string> headers,
-        Action<string>? trace = null, CancellationToken ct = default)
+        Action<string>? trace = null, long activityId = 0, string sourceChannel = "app", CancellationToken ct = default)
     {
         var body = new
         {
             commodityId,
             commodityListType = 0,
             leaseDays,
-            sourceChannel = "app",
+            sourceChannel = sourceChannel,
             userId = uid.ToString(),
             activityCode = activityCode ?? "",
-            activityId = "",
+            activityId = activityId > 0 ? activityId.ToString() : "",
             couponNo = "",
             useCoupon = true,
             collocationInfo = new { },
         };
+        trace?.Invoke("[调试] 算价 sourceChannel=" + sourceChannel + " leaseDays=" + leaseDays);
         var j = await api.SendAsync(Api.ApiBase + "/api/youpin/bff/cashier/lease/count/price", body, headers, "POST", true, ct);
         if (j == null) return (null, -1, "null");
         int code = Api.CodeOf(j);
         string raw = j.ToJsonString();
-        trace?.Invoke("  算价 code=" + code + " " + Api.Trunc(raw, 260));
+        trace?.Invoke("[调试] 算价 code=" + code + " unitPrice=" + NumOf(j["data"]?["unitPrice"], -1) + " finalPrice=" + NumOf(j["data"]?["finalPrice"], -1) + " subType=" + ((string?)j["data"]?["couponOrderSubType"] ?? "-"));
         return (code == 0 ? j["data"] : null, code, raw);
+    }
+
+    /// <summary>免费租下单前校验：pass=false 时服务端不允许下单。</summary>
+    public static async Task<(bool Pass, int Code, string Raw)> CheckOrderAsync(Api api, string activityCode, long activityId,
+        IReadOnlyDictionary<string, string> headers, Action<string>? trace = null, CancellationToken ct = default)
+    {
+        var j = await api.SendAsync(Api.ApiBase + "/api/youpin/serviceActivity/weekFreeRent/checkOrder",
+            new { activityCode, activityId, sourceChannel = "app" }, headers, "POST", false, ct);
+        int code = Api.CodeOf(j);
+        string raw = j?.ToJsonString() ?? "";
+        trace?.Invoke("[调试] checkOrder code=" + code + " 响应=" + Api.Trunc(raw, 1200));
+        bool pass = (bool?)(j?["data"]?["pass"] ?? j?["Data"]?["pass"]) ?? false;
+        return (pass, code, raw);
     }
 
     /// <summary>从算价结果取券号/活动 ID/价格，供下单体使用。</summary>
@@ -251,11 +303,19 @@ public static class Order
 
     /// <summary>对命中的模板：逐挂单尝试（快照→下单→失败换下一条，穷尽返回 exhausted）。</summary>
     public static async Task<TryResult> TryOrderTemplateAsync(Api api, int maxTry, Poll.ZoneItem item, long uid, string sid,
-        string activityCode, IReadOnlyDictionary<string, string> headers, Action<string>? trace = null, CancellationToken ct = default)
+        string activityCode, IReadOnlyDictionary<string, string> headers, Action<string>? trace = null, long activityId = 0,
+        string sourceChannel = "app", bool requireZero = true, CancellationToken ct = default)
     {
         void T(string s) { trace?.Invoke(s); api.Log?.Invoke(s); }
 
         var listings = await LeaseListingsAsync(api, item.TemplateId, uid, sid, headers, ct);
+        T("  租赁挂单 " + listings.Count + " 条");
+        if (listings.Count == 0 && item.ZeroRent)
+        {
+            var (z, zc, zraw) = await ZeroRentListingsAsync(api, item.TemplateId, uid, sid, headers, ct);
+            T("  0元租挂单 code=" + zc + " " + z.Count + " 条 " + Api.Trunc(zraw, 400));
+            listings = z;
+        }
         T("  挂单列表 " + listings.Count + " 条（最多试 " + Math.Max(1, maxTry) + " 条）");
         if (listings.Count == 0) return new TryResult("no-listing", null, 0, "无挂单");
         int tried = 0;
@@ -264,23 +324,42 @@ public static class Order
         {
             ct.ThrowIfCancellationRequested();
             tried++;
-            var (snapData, snapCode, snapRaw) = await SnapshotAsync(api, l.Id, uid, activityCode, headers, ct);
+            var (snapData, snapCode, snapRaw) = await SnapshotAsync(api, l.Id, uid, activityCode, headers, sourceChannel, ct);
             if (snapData == null)
             {
                 T("  快照失败 code=" + snapCode + " " + Api.Trunc(snapRaw, 180) + " → 换下一条");
                 lastFail = "快照 code=" + snapCode;
                 continue;
             }
+            T("[调试] 快照 unitPrice=" + NumOf(snapData?["unitPrice"], -1) + " payLeaseAmount=" + NumOf(snapData?["payLeaseAmount"], -1) + " leaseDays=" + NumOf(snapData?["leaseDays"], -1));
             T("  快照字段: " + Describe(snapData));
             long leaseDaysForPrice = NumOf(snapData["commodityInfo"]?["commodityLeaseMinDays"], 8);
-            var (priceData, priceCode, _) = await CountPriceAsync(api, l.Id, leaseDaysForPrice, uid, activityCode, headers, trace, ct);
+            var (priceData, priceCode, _) = await CountPriceAsync(api, l.Id, leaseDaysForPrice, uid, activityCode, headers, trace, activityId, sourceChannel, ct);
             T(priceData != null
                 ? "  算价结果: 券=" + ((string?)priceData["couponInfo"]?["couponNo"] ?? "无")
                   + " 活动=" + ((string?)priceData["activityId"]?.ToString() ?? "无")
                   + " 单元价=" + NumOf(priceData["unitPrice"], -1)
+                   + " 应付=" + NumOf(priceData["finalPrice"], -1)
                   + " 应付租金=" + NumOf(priceData["payLeaseAmount"], -1)
                 : "  算价失败 code=" + priceCode);
-            var body = BuildOrderBody(snapData, l, item.TemplateId, activityCode, priceData);
+            long finalPrice = priceData != null ? NumOf(priceData["finalPrice"], -1) : -1;
+            long payAmt = priceData != null ? NumOf(priceData["payLeaseAmount"], -1) : -1;
+            bool free = finalPrice == 0 || (finalPrice < 0 && payAmt == 0);
+            if (!free)
+            {
+                T("  非免租（finalPrice=" + finalPrice + " 应付租金=" + payAmt + "），跳过");
+                return new TryResult("not-free", null, tried, "非免租 应付=" + payAmt);
+            }
+            if (activityId > 0)
+            {
+                var (pass, cc, _) = await CheckOrderAsync(api, activityCode, activityId, headers, T, ct);
+                if (!pass)
+                {
+                    T("  checkOrder 未通过 code=" + cc + "，跳过");
+                    return new TryResult("check-failed", null, tried, "checkOrder 未通过");
+                }
+            }
+            var body = BuildOrderBody(snapData, l, item.TemplateId, activityCode, priceData, sourceChannel);
             var res = await CreateOrderAsync(api, body, headers, ct);
             if (res.Kind == "remind" && res.SceneCode.Length > 0)
             {
@@ -300,6 +379,19 @@ public static class Order
             }
             if (res.Kind == "param-error")
                 return new TryResult("param-error", null, tried, "88411: " + res.Tip);
+            string tip = res.Tip ?? "";
+            if (tip.Contains("无0元租资格") || tip.Contains("无资格") || tip.Contains("暂无可用资格"))
+            {
+                T("  没有免单资格：" + tip);
+                return new TryResult("no-qualification", null, tried, tip);
+            }
+            if (tip.Contains("已被人下单") || tip.Contains("已被下单"))
+            {
+                T("  商品已被抢（" + tip + "），换下一件");
+                lastFail = tip;
+                await Task.Delay(200, ct);
+                continue;
+            }
             T("  下单异常(" + res.Kind + "): " + Api.Trunc(res.Raw?.ToJsonString() ?? "", 220));
             lastFail = res.Kind + " " + res.Tip;
         }

@@ -1,0 +1,21 @@
+<Window
+    x:Class="YouypSniper.Views.SmsLoginWindow"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Icon="/Assets/app.ico"
+    Title="短信登录" Width="420" Height="360" Background="#1E1E1E"
+    WindowStartupLocation="CenterOwner">
+<StackPanel Margin="20" Spacing="10">
+        <TextBlock Text="手机号短信登录" FontWeight="SemiBold" FontSize="15"/>
+        <TextBox x:Name="PhoneBox" Watermark="11 位手机号"/>
+        <Grid ColumnDefinitions="*,Auto">
+            <TextBox x:Name="CodeBox" Grid.Column="0" Watermark="验证码"/>
+            <Button Grid.Column="1" x:Name="SendBtn" Content="获取验证码" Click="OnSend" Margin="8,0,0,0"/>
+        </Grid>
+        <TextBlock x:Name="HintText" Opacity="0.7" FontSize="12" TextWrapping="Wrap"/>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,10,0,0">
+            <Button x:Name="LoginBtn" Content="登录" Classes="primary" Click="OnLogin" Width="90"/>
+            <Button Content="取消" Click="OnCancel" Width="80"/>
+        </StackPanel>
+    </StackPanel>
+</Window>

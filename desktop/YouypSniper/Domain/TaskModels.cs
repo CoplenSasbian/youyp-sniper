@@ -24,6 +24,26 @@ public sealed class TaskDef
     public DateTime CreatedAt { get; set; } = DateTime.Now;
 }
 
+/// <summary>锁单成功后的订单快照（一个资格一单，最多一条）。</summary>
+public sealed class OrderInfo
+{
+    /// <summary>订单号（支付时要用）。</summary>
+    public string OrderId { get; set; } = "";
+    /// <summary>商品名（含磨损名，如 "AWP | 印花集 (略有磨损)"）。</summary>
+    public string Name { get; set; } = "";
+    public string Wear { get; set; } = "";
+    public string Rarity { get; set; } = "";
+    /// <summary>专区列表带回来的商品图（透明 PNG）。</summary>
+    public string IconUrl { get; set; } = "";
+    public long TemplateId { get; set; }
+    /// <summary>应付金额（分）。免费租 = 0。</summary>
+    public long PayAmount { get; set; }
+    public string Activity { get; set; } = "";
+    public DateTime OrderedAt { get; set; } = DateTime.Now;
+
+    public string PayText => PayAmount <= 0 ? "0 元（免费租）" : (PayAmount / 100.0).ToString("0.##") + " 元";
+}
+
 /// <summary>任务运行态与统计（随任务一起存盘）。</summary>
 public sealed class TaskRecord
 {
@@ -37,6 +57,14 @@ public sealed class TaskRecord
     public DateTime? StartedAt { get; set; }
     public DateTime? EndedAt { get; set; }
     public string LastError { get; set; } = "";
+
+    /// <summary>失败/结束原因：没有资格 / 超时 / 用户取消 / 异常。</summary>
+    public string FailReason { get; set; } = "";
+
+    /// <summary>锁单成功的订单（没锁到就是 null；旧版本记录没有这一块）。</summary>
+    public OrderInfo? Order { get; set; }
+
+    public string StateText => FailReason.Length > 0 ? State + "（" + FailReason + "）" : State;
     public string LastHit { get; set; } = "";
 
     public bool IsRunning => State == "运行中";

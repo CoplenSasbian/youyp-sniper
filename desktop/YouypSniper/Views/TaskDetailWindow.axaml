@@ -1,0 +1,150 @@
+<Window
+    x:Class="YouypSniper.Views.TaskDetailWindow"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Icon="/Assets/app.ico"
+    Title="任务详情" Width="900" Height="740" Background="#1E1E1E" Foreground="#E8E8E8"
+    WindowStartupLocation="CenterOwner">
+
+    <Window.Resources>
+        <!-- 商品图底板：中性灰，透明 PNG 放上去不发白 -->
+        <LinearGradientBrush x:Key="Plate" StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Color="#EAEAEA" Offset="0"/>
+            <GradientStop Color="#D0D0D0" Offset="1"/>
+        </LinearGradientBrush>
+    </Window.Resources>
+
+    <Window.Styles>
+        <Style Selector="Button.tool">
+            <Setter Property="Background" Value="#2E2E2E"/>
+            <Setter Property="Foreground" Value="#E8E8E8"/>
+            <Setter Property="Padding" Value="12,5"/>
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="Height" Value="32"/>
+        </Style>
+        <Style Selector="Button.primary">
+            <Setter Property="Background" Value="#4CC2FF"/>
+            <Setter Property="Foreground" Value="#00243A"/>
+            <Setter Property="Padding" Value="14,5"/>
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="Height" Value="32"/>
+        </Style>
+        <Style Selector="Border.section">
+            <Setter Property="Background" Value="#262626"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="12"/>
+        </Style>
+        <Style Selector="TextBlock.dim">
+            <Setter Property="Opacity" Value="0.6"/>
+            <Setter Property="FontSize" Value="11.5"/>
+        </Style>
+        <Style Selector="TextBlock.h">
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="13"/>
+        </Style>
+    </Window.Styles>
+
+    <DockPanel Margin="16">
+        <!-- 头部 -->
+        <StackPanel DockPanel.Dock="Top" Spacing="3">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+                <Border x:Name="StatePill" CornerRadius="9" Padding="9,2" VerticalAlignment="Center">
+                    <TextBlock x:Name="StateLabel" FontSize="11.5" FontWeight="SemiBold" Foreground="White"/>
+                </Border>
+                <TextBlock x:Name="TitleText" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
+            </StackPanel>
+            <TextBlock x:Name="MetaText" Classes="dim" Margin="0,5,0,0" TextWrapping="Wrap"/>
+            <TextBlock x:Name="TimeText" Classes="dim" Margin="0,2,0,0" TextWrapping="Wrap"/>
+            <TextBlock x:Name="HintText" Foreground="#E0A458" FontSize="11.5" TextWrapping="Wrap" IsVisible="False"/>
+            <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,10,0,0">
+                <Button x:Name="StartBtn" Classes="primary" Content="启动" Click="OnStartStop"/>
+                <Button Classes="tool" Content="刷新" Click="OnReload"/>
+                <Button Classes="tool" Content="打开日志文件" Click="OnOpenLog"/>
+                <TextBlock x:Name="StatsText" Classes="dim" VerticalAlignment="Center" Margin="8,0,0,0"/>
+            </StackPanel>
+        </StackPanel>
+
+        <!-- 运行日志 -->
+        <Border DockPanel.Dock="Bottom" Height="130" Background="#161616" CornerRadius="6" Padding="10" Margin="0,10,0,0">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Text="运行日志" Classes="h" Margin="0,0,0,6"/>
+                <ScrollViewer x:Name="LogScroll" VerticalScrollBarVisibility="Auto">
+                    <TextBlock x:Name="LogText" FontFamily="Consolas,monospace" FontSize="11"
+                               TextWrapping="Wrap" Opacity="0.85"/>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+
+        <!-- 订单 + 目标饰品 -->
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,10,0,0">
+            <StackPanel>
+                <TextBlock Text="锁单订单" Classes="h"/>
+                <Border x:Name="OrderCard" Classes="section" Margin="0,6,0,0" IsVisible="False">
+                    <Grid ColumnDefinitions="Auto,*">
+                        <Border Width="150" Height="104" CornerRadius="6" Background="{StaticResource Plate}" ClipToBounds="True">
+                            <Grid>
+                                <Image x:Name="OrderImage" Stretch="Uniform" Margin="10" IsVisible="False"/>
+                                <TextBlock x:Name="OrderImageHint" Opacity="0.35" FontSize="13"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Grid>
+                        </Border>
+                        <StackPanel Grid.Column="1" Margin="14,0,0,0" Spacing="4">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <TextBlock x:Name="OrderTitle" FontSize="14" FontWeight="SemiBold"
+                                           TextWrapping="Wrap" VerticalAlignment="Center"/>
+                                <Border x:Name="OrderPayBadge" CornerRadius="8" Padding="7,1"
+                                        Background="#297CD992" VerticalAlignment="Center">
+                                    <TextBlock x:Name="OrderPayText" FontSize="10.5" Foreground="#B7EFC5"/>
+                                </Border>
+                            </StackPanel>
+                            <TextBlock x:Name="OrderSubText" Opacity="0.75" FontSize="12" TextWrapping="Wrap"/>
+                            <TextBlock x:Name="OrderMeta" Classes="dim" TextWrapping="Wrap"/>
+                            <TextBlock x:Name="OrderHint" FontSize="11.5" Foreground="#4CC2FF" TextWrapping="Wrap"/>
+                            <Button x:Name="CopyOrderBtn" Classes="tool" Content="复制订单号" Click="OnCopyOrder"
+                                    FontSize="11.5" Padding="10,1" Height="26" HorizontalAlignment="Left" IsVisible="False"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+                <TextBlock x:Name="NoOrderText" Classes="dim" Margin="2,6,0,0" TextWrapping="Wrap"/>
+
+                <TextBlock Text="目标饰品" Classes="h" Margin="0,16,0,0"/>
+                <ItemsControl x:Name="WishList" Margin="0,2,0,0">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Width="172" Margin="0,6,10,0" CornerRadius="8"
+                                    Background="#262626" ToolTip.Tip="{Binding Name}">
+                                <StackPanel>
+                                    <Border Height="100" CornerRadius="8,8,0,0" Background="{StaticResource Plate}" ClipToBounds="True">
+                                        <Grid>
+                                            <Image Source="{Binding Icon}" Stretch="Uniform" Margin="12,8"
+                                                   IsVisible="{Binding HasIcon}"/>
+                                            <TextBlock Text="{Binding Placeholder}" IsVisible="{Binding NoIcon}"
+                                                       Opacity="0.35" FontSize="14"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Grid>
+                                    </Border>
+                                    <StackPanel Margin="10,7,10,6" Spacing="2">
+                                        <TextBlock Text="{Binding Name}" FontSize="11.5"
+                                                   TextTrimming="CharacterEllipsis" MaxHeight="17"/>
+                                        <TextBlock Text="{Binding WearText}" FontSize="10.5" Opacity="0.55"
+                                                   TextTrimming="CharacterEllipsis" MaxHeight="16" Height="16"/>
+                                        <!-- 固定占位的一行：整把武器才有徽标，但高度始终一致，避免卡片被裁 -->
+                                        <Grid Height="19" Margin="0,2,0,0">
+                                            <Border IsVisible="{Binding ShowKind}" Background="#334CC2FF" CornerRadius="4"
+                                                    Padding="5,1" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding KindText}" FontSize="10" Foreground="#B7E4FF"/>
+                                            </Border>
+                                        </Grid>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</Window>

@@ -2,7 +2,7 @@
 import os
 from PIL import Image, ImageDraw
 
-base = os.path.join(os.path.dirname(os.path.abspath(__file__)), "staging")
+base = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets")
 os.makedirs(base, exist_ok=True)
 
 # 图标：深色圆角方块 + 强调色准星

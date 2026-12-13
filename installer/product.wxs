@@ -1,15 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi"
-     xmlns:util="http://schemas.microsoft.com/wix/UtilExtension">
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <!-- 版本号由 build-msi.ps1 从 csproj 读出后经 candle -dVer=... 传进来 -->
   <Product Id="*"
            Name="悠悠有品免费租狙击助手"
            Language="2052"
            Codepage="936"
-                      Version="1.0.10"
+           Version="$(var.Ver)"
            Manufacturer="youyp-sniper"
            UpgradeCode="7E3B7A24-5C1D-4C8E-9A31-5F2B8D6E4A10">
     <Package InstallerVersion="500" SummaryCodepage="936" Compressed="yes" InstallScope="perUser" InstallPrivileges="limited" Platform="x64"
              Description="悠悠有品免费租狙击助手" Comments="个人学习用途" />
+    <!-- 大版本升级：先卸旧、再装新；账号/任务/cache 留在安装目录里不受影响 -->
     <MajorUpgrade DowngradeErrorMessage="已安装更新版本，请先卸载。" />
     <MediaTemplate EmbedCab="yes" />
 
@@ -49,20 +50,12 @@
         <RegistryValue Root="HKCU" Key="Software\youyp-sniper" Name="desktop" Type="integer" Value="1" KeyPath="yes" />
       </Component>
     </DirectoryRef>
-<DirectoryRef Id="INSTALLFOLDER">
-      <Component Id="CleanupOnUninstall" Guid="B1C2D3E4-0000-4000-8000-000000000003">
-        <RegistryValue Root="HKCU" Key="Software\youyp-sniper" Name="installFolder" Type="string" Value="[INSTALLFOLDER]" KeyPath="yes" />
-        <util:RemoveFolderEx On="uninstall" Property="INSTALLFOLDER" />
-      </Component>
-    </DirectoryRef>
 
     <Feature Id="Main" Title="主程序" Level="1" Absent="disallow">
       <ComponentGroupRef Id="AppFiles" />
       <ComponentRef Id="StartMenuShortcut" />
       <ComponentRef Id="DesktopShortcut" />
-      <ComponentRef Id="CleanupOnUninstall" />
     </Feature>
-
 
     <UIRef Id="WixUI_InstallDir" />
     <WixVariable Id="WixUILicenseRtf" Value="assets\license.rtf" />

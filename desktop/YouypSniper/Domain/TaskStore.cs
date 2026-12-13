@@ -44,6 +44,19 @@ public static class TaskStore
         return list.OrderByDescending(r => r.Def.CreatedAt).ToList();
     }
 
+    /// <summary>按 id 读单条（详情页跟着后台写盘走，保证看到的是最新的）。</summary>
+    public static TaskRecord? Load(string id)
+    {
+        try
+        {
+            string p = Path.Combine(Dir, id + ".json");
+            if (!File.Exists(p)) return null;
+            var rec = JsonSerializer.Deserialize<TaskRecord>(File.ReadAllText(p), Opts);
+            return rec?.Def == null ? null : rec;
+        }
+        catch { return null; }
+    }
+
     public static void Save(TaskRecord rec)
     {
         try

@@ -13,63 +13,49 @@ public static class Activity
 {
     public sealed record ActInfo(string Code, string Name);
 
-    /// <summary>免费租准备：查券专区 → 兑换一张可用的免费租券（服务端状态变更，兑换后算价才有券可用）。</summary>
-    public static async Task<bool> PrepareFreeRentAsync(Api api, string activityCode,
+    /// <summary>免费租准备：只读专区渠道（sourceChannel 决定免租），绝不消耗免单资格去兑换券。</summary>
+    public static async Task<(bool Ok, string Channel)> PrepareFreeRentAsync(Api api, string activityCode,
         IReadOnlyDictionary<string, string> headers, Action<string>? trace = null, CancellationToken ct = default)
     {
-        try
+        var page = await PageAsync(api, headers, ct);
+        string channel = FindChannel(page, activityCode);
+        var (amount, hasCoupon, nums, received) = FindCouponInfo(page, activityCode);
+        trace?.Invoke("[调试] 专区渠道 sourceChannel=" + (channel.Length > 0 ? channel : "未取到")
+            + " 资格=" + (received ? "已领取" : "未领取") + " 券金额=" + amount + " 已有券=" + hasCoupon);
+        if (channel.Length == 0)
         {
-            var zone = await api.SendAsync(Api.ApiBase + "/api/youpin/service-activity/activity/certification/weekFreeRentCouponZonePage",
-                new { activityCode }, headers, "POST", false, ct);
-            int zc = Api.CodeOf(zone);
-            string zraw = zone?.ToJsonString() ?? "";
-            trace?.Invoke("  券专区 code=" + zc + " " + Api.Trunc(zraw, 300));
-            var list = zone?["data"]?["receiveCouponList"] as JsonArray;
-            if (list == null || list.Count == 0)
-            {
-                trace?.Invoke("  券专区无可兑换券");
-                return false;
-            }
-
-            foreach (var c in list)
-            {
-                if ((bool?)c?["hasCoupon"] == true) continue;
-                var open = (bool?)c?["isOpenForExchange"];
-                long can = (long?)c?["canExchangeNums"] ?? 0;
-                if (open == false || (open == null && can <= 0)) continue;
-
-                string amount = (string?)c?["couponAmount"] ?? "";
-                string tpl = (string?)c?["couponTemplateCode"] ?? "";
-                bool newUser = (bool?)c?["newUser"] ?? false;
-                long nums = can > 0 ? can : ((long?)c?["qualificationNums"] ?? 1);
-                if (tpl.Length == 0)
-                {
-                    trace?.Invoke("  券模板码为空，跳过：" + (string?)c?["couponName"]);
-                    continue;
-                }
-
-                var body = new
-                {
-                    activityCode,
-                    couponAmount = amount,
-                    couponTemplateCode = tpl,
-                    newUser,
-                    nums = nums.ToString(),
-                };
-                var ex = await api.SendAsync(Api.ApiBase + "/api/youpin/service-activity/activity/certification/exchange/coupon",
-                    body, headers, "POST", false, ct);
-                int ec = Api.CodeOf(ex);
-                trace?.Invoke("  兑换券 code=" + ec + " " + Api.Trunc(ex?.ToJsonString() ?? "", 300));
-                if (ec == 0) return true;
-            }
-            trace?.Invoke("  没有可兑换的券");
-            return false;
+            trace?.Invoke("  未取到渠道标识，无法免租");
+            return (false, "");
         }
-        catch (Exception ex2)
+        if (!received)
+            trace?.Invoke("  提示：该活动资格未领取，免租单可能被拒（无0元租资格）");
+        return (true, channel);
+    }
+
+    /// <summary>从活动页取该活动的渠道标识（免租金必需：sourceChannel 必须传它）。</summary>
+    public static string FindChannel(JsonNode? page, string activityCode)
+    {
+        if (page?["data"]?["weekFreeRentActivityDetailList"] is not JsonArray arr) return "";
+        foreach (var n in arr)
+            if ((string?)n?["activityCode"] == activityCode)
+                return (string?)n?["channel"] ?? "";
+        return "";
+    }
+
+    /// <summary>从活动页取券金额/是否已有券/资格数/是否已领取。</summary>
+    public static (string Amount, bool HasCoupon, long Nums, bool Received) FindCouponInfo(JsonNode? page, string activityCode)
+    {
+        if (page?["data"]?["weekFreeRentActivityDetailList"] is not JsonArray arr) return ("", false, 0, false);
+        foreach (var n in arr)
         {
-            trace?.Invoke("  免费租准备异常: " + ex2.Message);
-            return false;
+            if ((string?)n?["activityCode"] != activityCode) continue;
+            var info = n?["receiveCouponInfo"];
+            return ((string?)info?["couponAmount"] ?? "",
+                    (bool?)info?["hasCoupon"] ?? false,
+                    (long?)info?["qualificationNums"] ?? 0,
+                    (bool?)n?["received"] ?? false);
         }
+        return ("", false, 0, false);
     }
 
     public sealed record QualResult(bool Ok, int Code, int Nums, string Amount, bool Received, string Endpoint, string Raw);

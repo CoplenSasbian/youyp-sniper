@@ -31,6 +31,9 @@ public sealed class Api
 
     public Action<string>? Log { get; set; }
 
+    /// <summary>客户端版本号；部分接口按版本放行，可在运行期调整。</summary>
+    public static string AppVersion { get; set; } = "5.52.2";
+
     public static Dictionary<string, string> AppHeaders(string token, string sid)
     {
         string deviceInfo = System.Text.Json.JsonSerializer.Serialize(new
@@ -47,7 +50,7 @@ public sealed class Api
             ["Content-Type"] = "application/json; charset=utf-8",
             ["User-Agent"] = "okhttp/4.9.3",
             ["AppType"] = "4",
-            ["App-Version"] = "5.52.2",
+            ["App-Version"] = AppVersion,
             ["package-type"] = "uuyp",
             ["platform"] = "android",
             ["Gameid"] = "730",
@@ -168,9 +171,10 @@ public sealed class Api
 
     public static int CodeOf(JsonNode? j)
     {
-        var c = j?["code"];
-        if (c is System.Text.Json.Nodes.JsonValue v)
+        foreach (var key in new[] { "code", "Code" })
         {
+            var c = j?[key];
+            if (c is not System.Text.Json.Nodes.JsonValue v) continue;
             if (v.TryGetValue<int>(out var i)) return i;
             if (v.TryGetValue<long>(out var l)) return unchecked((int)l);
             if (v.TryGetValue<double>(out var d)) return (int)d;

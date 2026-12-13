@@ -1,0 +1,107 @@
+<Window
+    x:Class="YouypSniper.Views.NewTaskWindow"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Icon="/Assets/app.ico"
+    Title="新建任务" Width="760" Height="660" Background="#1E1E1E"
+    WindowStartupLocation="CenterOwner">
+
+    <Window.Styles>
+        <Style Selector="Border.card">
+            <Setter Property="Background" Value="#262626"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="14,12"/>
+            <Setter Property="Margin" Value="0,0,0,10"/>
+        </Style>
+        <Style Selector="Button.tool">
+            <Setter Property="Background" Value="#2E2E2E"/>
+            <Setter Property="Foreground" Value="#E8E8E8"/>
+            <Setter Property="Padding" Value="10,5"/>
+            <Setter Property="CornerRadius" Value="6"/>
+        </Style>
+        <Style Selector="Button.primary">
+            <Setter Property="Background" Value="#4CC2FF"/>
+            <Setter Property="Foreground" Value="#00243A"/>
+            <Setter Property="Padding" Value="14,6"/>
+            <Setter Property="CornerRadius" Value="6"/>
+        </Style>
+    </Window.Styles>
+<DockPanel Margin="16">
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,12,0,0">
+            <TextBlock x:Name="HintText" VerticalAlignment="Center" Opacity="0.6" FontSize="11.5" Margin="0,0,8,0"/>
+            <Button Classes="primary" Content="添加任务" Click="OnCreate" MinWidth="110"/>
+            <Button Classes="tool" Content="取消" Click="OnCancel" MinWidth="84"/>
+        </StackPanel>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <TextBlock Text="① 用户与资格" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                <Border Classes="card">
+                    <StackPanel Spacing="8">
+                        <Grid ColumnDefinitions="76,*,Auto">
+                            <TextBlock Text="用户:" VerticalAlignment="Center"/>
+                            <ComboBox x:Name="AccountBox" Grid.Column="1">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding DisplayName}"/>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                            <Button Grid.Column="2" Classes="tool" Content="查资格" Click="OnQueryQual" Margin="8,0,0,0"/>
+                        </Grid>
+                        <Grid ColumnDefinitions="76,Auto,*">
+                            <TextBlock Text="活动/资格:" VerticalAlignment="Center"/>
+                            <ComboBox x:Name="ActBox" Grid.Column="1" Width="230" SelectedIndex="0">
+                                <ComboBoxItem Content="AC100002 免费领一单"/>
+                                <ComboBoxItem Content="AC100005 再领一单"/>
+                            </ComboBox>
+                            <TextBlock x:Name="QualText" Grid.Column="2" VerticalAlignment="Center"
+                                       Margin="12,0,0,0" FontSize="12" TextWrapping="Wrap"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <TextBlock Text="② 目标饰品与磨损" FontWeight="SemiBold" Margin="0,6,0,8"/>
+                <Border Classes="card">
+                    <StackPanel Spacing="8">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Button Classes="tool" Content="添加饰品" Click="OnPickSkins"/>
+                            <Button Classes="tool" Content="清空" Click="OnClearSkins"/>
+                            <TextBlock x:Name="WishCount" VerticalAlignment="Center" Opacity="0.6" FontSize="11.5"/>
+                        </StackPanel>
+                        <TextBlock Text="提示：每款饰品可单独设置磨损，点击行尾「磨损」按钮编辑"
+                                   Opacity="0.45" FontSize="11" TextWrapping="Wrap"/>
+                        <ItemsControl x:Name="WishList">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="#2E2E2E" CornerRadius="6" Padding="8" Margin="0,0,0,6">
+                                        <Grid ColumnDefinitions="*,Auto,Auto,Auto">
+                                            <StackPanel Spacing="2">
+                                                <TextBlock Text="{Binding Name}" FontSize="12.5"/>
+                                                <TextBlock Text="{Binding WearText}" Opacity="0.5" FontSize="10.5"/>
+                                            </StackPanel>
+                                            <Button Grid.Column="1" Classes="tool" Content="磨损" Tag="{Binding}" Click="OnEditWears"/>
+                                            <Button Grid.Column="2" Classes="tool" Content="移除" Tag="{Binding}" Click="OnRemoveWish" Margin="6,0,0,0"/>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <TextBlock Text="③ 运行参数" FontWeight="SemiBold" Margin="0,6,0,8"/>
+                <Border Classes="card">
+                    <StackPanel Spacing="10">
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <TextBox x:Name="IntervalBox" Watermark="轮询间隔(毫秒)" Width="160" Text="5000"/>
+                            <TextBox x:Name="MinutesBox" Watermark="时限(分钟)" Width="120" Text="30"/>
+                            <TextBox x:Name="NameBox" Watermark="任务名称（可留空）" Width="240"/>
+                        </StackPanel>
+                        <CheckBox x:Name="DryToggle" Content="干跑（只记录，不下单）" IsChecked="True"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</Window>

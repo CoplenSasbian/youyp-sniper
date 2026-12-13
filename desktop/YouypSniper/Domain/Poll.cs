@@ -21,7 +21,11 @@ public static class Poll
     static readonly HashSet<string> KnownCats = new()
     { "CSGO_Type_Knife", "CSGO_Type_Rifle", "Type_Hands", "CSGO_Type_Pistol" };
 
-    public sealed record ZoneItem(long TemplateId, string Name, string Wear, string? Icon, string LeaseUnitPrice, string Rarity);
+    public sealed record ZoneItem(long TemplateId, string Name, string Wear, string? Icon, string LeaseUnitPrice, string Rarity)
+    {
+        /// <summary>是否来自 0 元租专区（决定挂单接口与订单类型，不做跨接口回退）。</summary>
+        public bool ZeroRent { get; init; }
+    }
 
     // 近似词典：仅用于 __OTHER__ 归类（四大类走服务端 filterMap，无需词典）
     static readonly string[] PistolKeys =
@@ -36,6 +40,87 @@ public static class Poll
         if (PistolKeys.Any(name.Contains)) return "pistol";
         if (RifleKeys.Any(name.Contains)) return "rifle";
         return "other";
+    }
+
+    /// <summary>免费租商品列表：queryTemplatePageListByActivityCode（activityId 必填）。</summary>
+    /// <summary>一次轮询查询：关键字（武器|皮肤）与分类过滤。</summary>
+    public sealed record FeedQuery(string Keyword, string? Category, string Label);
+
+    /// <summary>按愿望清单生成查询组：多武器/多皮肤各成一组，不限制任务只能是一种武器。</summary>
+    public static List<FeedQuery> BuildQueries(IReadOnlyList<WishItem> wish)
+    {
+        var list = new List<FeedQuery>();
+        var seen = new HashSet<string>();
+        foreach (var w in wish)
+        {
+            string name = (w.Name ?? "").Trim();
+            if (name.Length == 0) continue;
+            string weapon = name, skin = "";
+            int bar = name.IndexOf('|');
+            if (bar > 0) { weapon = name[..bar].Trim(); skin = name[(bar + 1)..].Trim(); }
+            string keyword = skin.Length > 0 ? weapon + "|" + skin : weapon;
+            string? cat = CategoryHashOf(weapon);
+            string key = keyword + "#" + (cat ?? "");
+            if (!seen.Add(key)) continue;
+            list.Add(new FeedQuery(keyword, cat, name));
+        }
+        return list;
+    }
+
+    /// <summary>武器中文名 → 商品分类 hash（拿不到就不过滤）。</summary>
+    public static string? CategoryHashOf(string weapon)
+    {
+        string cn = "";
+        foreach (var it in SkinCatalog.Items)
+            if (it.Weapon == weapon) { cn = it.Category; break; }
+        if (cn.Length == 0)
+            cn = weapon.Contains('刀') || weapon.Contains('匕') ? "匕首"
+               : weapon.Contains("手套") ? "手套" : "";
+        return cn switch
+        {
+            "匕首" => "CSGO_Type_Knife",
+            "手套" => "Type_Hands",
+            "步枪" => "CSGO_Type_Rifle",
+            "手枪" => "CSGO_Type_Pistol",
+            _ => null,
+        };
+    }
+
+    public static async Task<(List<ZoneItem> Items, long ActivityId)> FreeRentFeedAsync(Api api, string activityCode, long activityId, int pageSize,
+        IReadOnlyDictionary<string, string> headers, string? cat = null, string? keyword = null,
+        Action<string>? trace = null, CancellationToken ct = default)
+    {
+        object? aid = activityId > 0 ? activityId : null;
+        string? kw = string.IsNullOrWhiteSpace(keyword) ? null : keyword;
+        string? c = KnownCats.Contains(cat ?? "") ? cat : null;
+        object body = (kw, c) switch
+        {
+            (null, null) => new { activityCode, activityId = aid, pageIndex = 1, pageSize, sourceChannel = "app" },
+            (not null, null) => new { activityCode, activityId = aid, pageIndex = 1, pageSize, sourceChannel = "app", activityKeyWords = kw },
+            (null, not null) => new { activityCode, activityId = aid, pageIndex = 1, pageSize, sourceChannel = "app", filterMap = new { Category = new[] { c } } },
+            _ => new { activityCode, activityId = aid, pageIndex = 1, pageSize, sourceChannel = "app", activityKeyWords = kw, filterMap = new { Category = new[] { c } } },
+        };
+        var j = await api.SendAsync(Api.ApiBase + "/api/homepage/v3/zero/rent/queryTemplatePageListByActivityCode",
+            body, headers, "POST", false, ct);
+        int code = Api.CodeOf(j);
+        int n0 = ((j?["data"]?["templateList"] ?? j?["Data"]?["templateList"]) as JsonArray)?.Count ?? -1;
+        trace?.Invoke("[调试] 免费租列表 code=" + code + " n=" + n0 + " 片段=" + Api.Trunc(j?.ToJsonString() ?? "", 160));
+        var items = new List<ZoneItem>();
+        long gotId = (long?)(j?["data"]?["activityId"] ?? j?["Data"]?["activityId"]) ?? 0;
+        var arr = j?["data"]?["templateList"] as JsonArray ?? j?["Data"]?["templateList"] as JsonArray;
+        if (arr == null) return (items, gotId);
+        foreach (var t in arr)
+        {
+            string name = (string?)t?["commodityName"] ?? "";
+            string wear = (string?)t?["exteriorName"] ?? "";
+            string icon = (string?)t?["iconUrl"] ?? (string?)t?["iconUrlLarge"] ?? "";
+            string price = (string?)t?["leaseUnitPrice"] ?? "";
+            string rarity = (string?)t?["rarityName"] ?? "";
+            var idNode = t?["templateId"];
+            if (idNode == null) continue;
+            items.Add(new ZoneItem((long)idNode, name, wear, icon, price, rarity) { ZeroRent = true });
+        }
+        return (items, gotId);
     }
 
     public static async Task<List<ZoneItem>> ZoneListAsync(Api api, string activityCode, string cat, int pageSize,
@@ -60,7 +145,7 @@ public static class Poll
                 if (string.IsNullOrEmpty(icon)) icon = (string?)t["iconUrl"];
                 string price = (string?)t["leaseUnitPrice"] ?? "";
                 string rarity = (string?)t["rarityName"] ?? "";
-                items.Add(new ZoneItem((long)t["templateId"]!, name, wear, icon, price, rarity));
+                items.Add(new ZoneItem((long)t["templateId"]!, name, wear, icon, price, rarity) { ZeroRent = true });
             }
         return items;
     }

@@ -1,0 +1,161 @@
+<Window
+    x:Class="YouypSniper.Views.SkinPickerWindow"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Icon="/Assets/app.ico"
+    Title="添加监控饰品 — 悠悠有品" Width="920" Height="620"
+    MinWidth="980" MinHeight="700" Background="#1E1E1E"
+    WindowStartupLocation="CenterOwner">
+
+    <Window.Styles>
+        <Style Selector="Border.card">
+            <Setter Property="Background" Value="#2A2A2A"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Width" Value="196"/>
+            <Setter Property="Height" Value="188"/>
+            <Setter Property="Margin" Value="0,0,12,12"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderBrush" Value="#22FFFFFF"/>
+        </Style>
+        <Style Selector="Border.card:pointerover">
+            <Setter Property="Background" Value="#323232"/>
+        </Style>
+        <Style Selector="Border.card.selected">
+            <Setter Property="BorderBrush" Value="#4CC2FF"/>
+            <Setter Property="BorderThickness" Value="2"/>
+        </Style>
+        <Style Selector="Button.chip">
+            <Setter Property="Padding" Value="10,3"/>
+            <Setter Property="Height" Value="26"/>
+            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="Background" Value="#2E2E2E"/>
+            <Setter Property="Foreground" Value="#DDD"/>
+            <Setter Property="CornerRadius" Value="13"/>
+            <Setter Property="Margin" Value="0,0,6,6"/>
+        </Style>
+        <Style Selector="Button.chip.on">
+            <Setter Property="Background" Value="#1F6FEB"/>
+            <Setter Property="Foreground" Value="White"/>
+        </Style>
+        <Style Selector="Button.primary">
+            <Setter Property="Background" Value="#4CC2FF"/>
+            <Setter Property="Foreground" Value="#00243A"/>
+            <Setter Property="Padding" Value="16,6"/>
+            <Setter Property="CornerRadius" Value="6"/>
+        </Style>
+    </Window.Styles>
+<DockPanel Margin="14">
+        <!-- 顶部工具条 -->
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="8">
+            <TextBlock Text="数据源:" VerticalAlignment="Center" Opacity="0.7"/>
+            <ComboBox x:Name="SourceBox" Width="150" SelectedIndex="0">
+                <ComboBoxItem Content="全部饰品（目录）"/>
+                <ComboBoxItem Content="现在可租"/>
+            </ComboBox>
+            <TextBox x:Name="SearchBox" Width="220" Watermark="按名称关键词筛选"/>
+            <Button Content="重新加载" Click="OnReload"/>
+            <Button Content="重置筛选" Click="OnResetFilter"/>
+            <TextBlock x:Name="LoadStatus" VerticalAlignment="Center" Margin="12,0,0,0" Opacity="0.6" FontSize="11.5"/>
+        </StackPanel>
+
+        <!-- 分面 -->
+        <Border DockPanel.Dock="Top" Margin="0,10,0,0" Padding="12,10,12,6" CornerRadius="8" Background="#262626">
+            <StackPanel Spacing="6">
+                <Grid ColumnDefinitions="46,*">
+                    <TextBlock Text="分类" Opacity="0.55" FontSize="11.5" Margin="0,5,0,0"/>
+                    <WrapPanel x:Name="CatChips" Grid.Column="1"/>
+                </Grid>
+                <Grid ColumnDefinitions="46,*">
+                    <TextBlock Text="武器" Opacity="0.55" FontSize="11.5" Margin="0,5,0,0"/>
+                    <WrapPanel x:Name="WeaponChips" Grid.Column="1"/>
+                </Grid>
+                <Grid ColumnDefinitions="46,*">
+                    <TextBlock Text="稀有度" Opacity="0.55" FontSize="11.5" Margin="0,5,0,0"/>
+                    <WrapPanel x:Name="RarityChips" Grid.Column="1"/>
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <Grid ColumnDefinitions="*,264" Margin="0,10,0,0">
+            <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <ItemsControl x:Name="Cards">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Classes="card" Classes.selected="{Binding IsSelected}" PointerPressed="OnCardPressed">
+                                <StackPanel>
+                                    <Grid Height="128">
+                                        <Image Source="{Binding Image}" Stretch="UniformToFill"/>
+                                        <TextBlock Text="{Binding Badge}" FontSize="10" Margin="6,4" Opacity="0.9"/>
+                                        <Border Background="#4CC2FF" CornerRadius="9" Width="18" Height="18"
+                                                HorizontalAlignment="Right" VerticalAlignment="Top" Margin="6"
+                                                IsVisible="{Binding IsSelected}">
+                                            <TextBlock Text="✓" FontSize="11" Foreground="#00243A"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                    </Grid>
+                                    <StackPanel Margin="10,7,10,8" Spacing="3">
+                                        <TextBlock Text="{Binding Name}" FontSize="11.5" TextWrapping="Wrap"
+                                                   Height="30" TextTrimming="CharacterEllipsis" LineHeight="15"/>
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <TextBlock Text="{Binding PriceText}" FontSize="11.5" FontWeight="SemiBold"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding SubText}" FontSize="10" Opacity="0.45"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+
+            <!-- 已选 -->
+            <Border Grid.Column="1" Margin="10,0,0,0" Background="#262626" CornerRadius="8" Padding="10">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="已选饰品" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                    <Grid DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                        <TextBlock x:Name="CountText" VerticalAlignment="Center" Opacity="0.7"/>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+                            <Button x:Name="ConfirmBtn" Classes="primary" Content="确认添加" Click="OnConfirm" IsEnabled="False"/>
+                            <Button Content="取消" Click="OnCancel"/>
+                        </StackPanel>
+                    </Grid>
+                    <ScrollViewer>
+                        <ItemsControl x:Name="PickedList">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="#2E2E2E" CornerRadius="6" Padding="8" Margin="0,0,0,8">
+                                        <StackPanel Spacing="4">
+                                            <Grid ColumnDefinitions="*,Auto">
+                                                <TextBlock Text="{Binding Name}" FontSize="11.5" TextWrapping="Wrap"/>
+                                                <Button Grid.Column="1" Content="✕" FontSize="10" Padding="6,0"
+                                                        Height="22" Click="OnRemoveRow" Tag="{Binding}"/>
+                                            </Grid>
+                                            <TextBlock Text="{Binding WearText}" FontSize="10.5" Opacity="0.5"/>
+                                            <ItemsControl ItemsSource="{Binding Wears}">
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Button Classes="chip" Classes.on="{Binding IsChecked}"
+                                                                Content="{Binding Name}" Tag="{Binding}"
+                                                                Click="OnWearToggle" FontSize="10"/>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </DockPanel>
+</Window>

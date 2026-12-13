@@ -1,0 +1,16 @@
+<Window
+    x:Class="YouypSniper.Views.QrWindow"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Icon="/Assets/app.ico"
+    Title="扫码登录" Width="420" Height="520" Background="#1E1E1E"
+    WindowStartupLocation="CenterOwner">
+<StackPanel Margin="20" Spacing="12" HorizontalAlignment="Center">
+        <TextBlock Text="用 App 扫码登录" FontWeight="SemiBold" FontSize="15"/>
+        <Border Background="White" Padding="8" CornerRadius="6">
+            <Image x:Name="QrImg" Width="300" Height="300" Stretch="Uniform"/>
+        </Border>
+        <TextBlock x:Name="Status" Opacity="0.7" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="340"/>
+        <Button Content="取消" Click="OnCancel" HorizontalAlignment="Center" Width="90"/>
+    </StackPanel>
+</Window>
