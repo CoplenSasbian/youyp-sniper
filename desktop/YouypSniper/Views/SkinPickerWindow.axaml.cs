@@ -123,21 +123,40 @@ public partial class SkinPickerWindow : Window
 
     void BuildChips()
     {
-        foreach (var c in SkinCatalog.Categories) AddChip(CatChips, _catChips, c);
-        foreach (var w in SkinCatalog.AllWeapons) AddChip(WeaponChips, _weaponChips, w);
+        foreach (var c in SkinCatalog.Categories) AddChip(CatChips, _catChips, c, afterToggle: RebuildWeaponChips);
         foreach (var r in new[] { "消费级", "工业级", "军规级", "受限", "保密", "隐秘", "违禁", "非凡" })
             AddChip(RarityChips, _rarityChips, r);
+        RebuildWeaponChips();
     }
 
-    void AddChip(WrapPanel host, List<FacetChip> store, string name)
+    /// <summary>武器列表跟着已选分类走：选了步枪就只列步枪，选了匕首就只列匕首；没选分类才显示全部。</summary>
+    void RebuildWeaponChips()
     {
-        var chip = new FacetChip(name);
+        var cats = _catChips.Where(c => c.IsChecked).Select(c => c.Name).ToHashSet();
+        var kept = _weaponChips.Where(c => c.IsChecked).Select(c => c.Name).ToHashSet();
+
+        IEnumerable<CatalogItem> scope = cats.Count == 0
+            ? SkinCatalog.Items
+            : SkinCatalog.Items.Where(i => cats.Contains(i.Category));
+        var weapons = SkinCatalog.WeaponsOf(scope);
+
+        _weaponChips.Clear();
+        WeaponChips.Children.Clear();
+        foreach (var w in weapons) AddChip(WeaponChips, _weaponChips, w, initiallyChecked: kept.Contains(w));
+    }
+
+    void AddChip(WrapPanel host, List<FacetChip> store, string name,
+        bool initiallyChecked = false, Action? afterToggle = null)
+    {
+        var chip = new FacetChip(name) { IsChecked = initiallyChecked };
         var btn = new Button { Content = name };
         btn.Classes.Add("chip");
+        if (initiallyChecked) btn.Classes.Add("on");
         btn.Click += (_, __) =>
         {
             chip.IsChecked = !chip.IsChecked;
             btn.Classes.Set("on", chip.IsChecked);
+            afterToggle?.Invoke();
             Refilter();
         };
         store.Add(chip);
@@ -200,6 +219,7 @@ public partial class SkinPickerWindow : Window
                 if (child is Button b) b.Classes.Set("on", false);
         SearchBox.Text = "";
         _keyword = "";
+        RebuildWeaponChips();   // 分类全取消后，武器列表恢复为全部武器
         Refilter();
     }
 
