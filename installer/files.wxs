@@ -2,107 +2,107 @@
 <Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
     <Fragment>
         <DirectoryRef Id="INSTALLFOLDER">
-            <Component Id="cmp942DDD43C48E48C13C1ED70AF7D6D72E" Guid="6851C333-2F88-49CE-8BE5-04C25B49D97C">
+            <Component Id="cmp942DDD43C48E48C13C1ED70AF7D6D72E" Guid="4E48B8C5-E6ED-4EBC-AC04-A6A9DBBA1B07">
                 <File Id="fil4CB9672520945B018F4B4A9F732DD252" KeyPath="yes" Source="$(var.StagingDir)\Avalonia.Base.dll" />
             </Component>
-            <Component Id="cmpB7E58B98F6D0890A53636E6C2E953061" Guid="EEF1AACE-F8C1-47DC-BB06-22FF9A34DC6B">
+            <Component Id="cmpB7E58B98F6D0890A53636E6C2E953061" Guid="267A594B-2A72-43D5-8C59-0F74B946D849">
                 <File Id="fil661CE1114BABCCBD49E8F6BDD593755E" KeyPath="yes" Source="$(var.StagingDir)\Avalonia.Controls.dll" />
             </Component>
-            <Component Id="cmp93743B50FD3FC8AB2EA47897093C2467" Guid="2A937C5D-DBD2-49B5-A6D3-67552D6A0BAA">
+            <Component Id="cmp93743B50FD3FC8AB2EA47897093C2467" Guid="5008C777-FE56-4A19-B479-AC77F32BA225">
                 <File Id="fil6428C84FF49180C09D8470483D1881C0" KeyPath="yes" Source="$(var.StagingDir)\Avalonia.DesignerSupport.dll" />
             </Component>
-            <Component Id="cmp46C92BABDACBE495A5CED58407D280D8" Guid="370D1603-2D04-4C1C-BB0D-0A5F4240F39B">
+            <Component Id="cmp46C92BABDACBE495A5CED58407D280D8" Guid="D2B3E200-03B9-4291-BC71-D00DB30EE283">
                 <File Id="fil73C7BCE0913B2D64326945FDF2EF7B63" KeyPath="yes" Source="$(var.StagingDir)\Avalonia.Desktop.dll" />
             </Component>
-            <Component Id="cmp753A550BCADD7E2DE4FB25F55CBFA512" Guid="AFB739D1-4126-49F9-8FBC-1239DB1984AE">
+            <Component Id="cmp753A550BCADD7E2DE4FB25F55CBFA512" Guid="27D787A0-123B-44DA-83C8-086F06B5C057">
                 <File Id="filD453DD71599C82513C77A8EACD721801" KeyPath="yes" Source="$(var.StagingDir)\Avalonia.Dialogs.dll" />
             </Component>
-            <Component Id="cmp1F6A512565E2FBF645A3230C236BE532" Guid="78DA39D0-BA40-49D3-A642-EE4C28AA34EB">
+            <Component Id="cmp1F6A512565E2FBF645A3230C236BE532" Guid="44365FB4-B1F7-4AF5-AEB8-1DB64CBF5FA1">
                 <File Id="filD5651B7B32A60196CF3CD59F61457A63" KeyPath="yes" Source="$(var.StagingDir)\Avalonia.dll" />
             </Component>
-            <Component Id="cmp738E0436923046D0A9B0D658E3640016" Guid="038ABB82-4A5A-45C5-B9F2-7C083BD1EEA4">
+            <Component Id="cmp738E0436923046D0A9B0D658E3640016" Guid="E3C3276C-B787-4972-BEF7-566D26040165">
                 <File Id="fil0D066BEFABBE9B2EF81612530D8ECB48" KeyPath="yes" Source="$(var.StagingDir)\Avalonia.Fonts.Inter.dll" />
             </Component>
-            <Component Id="cmpDF229E3F98CA2E37326E841BEB412F73" Guid="DC63EBD3-6858-449F-BB3E-D82FF5AF8E69">
+            <Component Id="cmpDF229E3F98CA2E37326E841BEB412F73" Guid="1266CD02-5ED4-4007-AEBE-8EAAFA7B6B49">
                 <File Id="fil25C1DC7A8C1DEEFB7DA4697C4EF8E5DC" KeyPath="yes" Source="$(var.StagingDir)\Avalonia.FreeDesktop.dll" />
             </Component>
-            <Component Id="cmp2B371E13774EC94A8B29135E6290B962" Guid="4B42C2AD-2D5F-4D6F-BBE1-7D36DC541536">
+            <Component Id="cmp2B371E13774EC94A8B29135E6290B962" Guid="1D7E6EF1-9F54-4E38-8A7E-0651BD038E85">
                 <File Id="filA5B7F3F26B37119EDF17E67946C3AB9A" KeyPath="yes" Source="$(var.StagingDir)\Avalonia.Markup.dll" />
             </Component>
-            <Component Id="cmp5165332B3300942339A67AA4E269E40F" Guid="73E30BEB-84EE-4F94-B3E3-78D56E2869D9">
+            <Component Id="cmp5165332B3300942339A67AA4E269E40F" Guid="A23B3A00-DF0A-4F24-9C35-A58CBA3CDF28">
                 <File Id="filAD127A66F5C77847F44255F28D77317F" KeyPath="yes" Source="$(var.StagingDir)\Avalonia.Markup.Xaml.dll" />
             </Component>
-            <Component Id="cmp1B2EAD28185A3AF7CC96A0B8C877E4DE" Guid="F07049EB-BE62-4D61-BEAA-AA660E442E0E">
+            <Component Id="cmp1B2EAD28185A3AF7CC96A0B8C877E4DE" Guid="6C3B3E8D-9898-4FBB-BCA9-23E080292FC1">
                 <File Id="fil19FBE2F065B3D98A822484113CB89CAB" KeyPath="yes" Source="$(var.StagingDir)\Avalonia.Metal.dll" />
             </Component>
-            <Component Id="cmpDAEE63BB086710AE102FE19B31C06D91" Guid="91F96122-E606-4E9F-9EEC-79FDCA3E708F">
+            <Component Id="cmpDAEE63BB086710AE102FE19B31C06D91" Guid="59BD2DCD-DAD6-4657-99F9-C784B74F7453">
                 <File Id="filAD248E4935CE42B4CF1124922A489513" KeyPath="yes" Source="$(var.StagingDir)\Avalonia.MicroCom.dll" />
             </Component>
-            <Component Id="cmp7D89FB0244088E2C966B72866F74928E" Guid="F51E6BC6-5541-4D27-816E-23C41869A0F1">
+            <Component Id="cmp7D89FB0244088E2C966B72866F74928E" Guid="6B305AA5-30D6-4268-ACCF-5922678AF670">
                 <File Id="fil9F7006E5F595EF0F51B2FB9D68A15B53" KeyPath="yes" Source="$(var.StagingDir)\Avalonia.Native.dll" />
             </Component>
-            <Component Id="cmp652C599E2FF46ADF0FDF7E590A048DFF" Guid="4EA0B28F-8A23-4FCC-A64F-86963499A01C">
+            <Component Id="cmp652C599E2FF46ADF0FDF7E590A048DFF" Guid="B0631B87-B3C5-45D9-A98F-573796150403">
                 <File Id="fil6D2EB2737214178ED9CA79C11B4F4096" KeyPath="yes" Source="$(var.StagingDir)\Avalonia.OpenGL.dll" />
             </Component>
-            <Component Id="cmp8E8F6EFAE0A502E5C75FB3A517EFEDE8" Guid="88C4ABE2-6895-4748-B1F2-03BCF2F9A0CF">
+            <Component Id="cmp8E8F6EFAE0A502E5C75FB3A517EFEDE8" Guid="563658D2-9A27-46DA-B086-70DFF334B963">
                 <File Id="filE78EB8DD0FB62E38F292181285B7F996" KeyPath="yes" Source="$(var.StagingDir)\Avalonia.Remote.Protocol.dll" />
             </Component>
-            <Component Id="cmp3B1701CAC2286534858181E0A387FC2A" Guid="DB45260E-E32C-4E4A-825A-C0E2D792E31E">
+            <Component Id="cmp3B1701CAC2286534858181E0A387FC2A" Guid="71F535ED-8C78-4990-90F3-E765066D2EF0">
                 <File Id="fil517E6F74437D37A9CE0D947D43EC429D" KeyPath="yes" Source="$(var.StagingDir)\Avalonia.Skia.dll" />
             </Component>
-            <Component Id="cmp4288AAFFB0BD49192CC5E1F5A1037EE5" Guid="EFC662B2-7211-49E1-90BD-A0858C8A9EE3">
+            <Component Id="cmp4288AAFFB0BD49192CC5E1F5A1037EE5" Guid="23C8E2C5-A37E-4159-AB4C-506A577F576A">
                 <File Id="filB969C1473231D693846F157DD8A383CB" KeyPath="yes" Source="$(var.StagingDir)\Avalonia.Themes.Fluent.dll" />
             </Component>
-            <Component Id="cmp37B84349BF328B1F3E0F83529BB42B12" Guid="3C61FF8D-0826-49B2-8018-A514AD964C6D">
+            <Component Id="cmp37B84349BF328B1F3E0F83529BB42B12" Guid="BAC7142A-4284-4937-B1FF-2102549D8F65">
                 <File Id="fil6116754BD1356844E9678CA67B2FDFA8" KeyPath="yes" Source="$(var.StagingDir)\Avalonia.Vulkan.dll" />
             </Component>
-            <Component Id="cmp57A114496F1FEBFC8968E2E30AFA3599" Guid="775BD6AE-497C-4B27-8A86-4A8C3D33511D">
+            <Component Id="cmp57A114496F1FEBFC8968E2E30AFA3599" Guid="383883FC-79C9-418C-8161-5ADF4B30D2B1">
                 <File Id="filCA033A734F057732DAD98CC459A1450C" KeyPath="yes" Source="$(var.StagingDir)\Avalonia.Win32.Automation.dll" />
             </Component>
-            <Component Id="cmp1B962F159356F8395269415D98063C3C" Guid="1149EE5E-20E6-440C-9A1F-881E85DCE336">
+            <Component Id="cmp1B962F159356F8395269415D98063C3C" Guid="98587328-9A44-4580-A27C-B1790BDDC664">
                 <File Id="fil7C39640D0A508929AD3AA9687A98CA63" KeyPath="yes" Source="$(var.StagingDir)\Avalonia.Win32.dll" />
             </Component>
-            <Component Id="cmpC7133CDDCA73D11DC9059ADFB702656C" Guid="E22BE495-AB1D-4B27-8877-C8E0F70EE6FD">
+            <Component Id="cmpC7133CDDCA73D11DC9059ADFB702656C" Guid="8543C677-93A0-4E0E-BE73-9D86AE6C993C">
                 <File Id="filECD5008A06C8B2FB5534E347CEA2AC65" KeyPath="yes" Source="$(var.StagingDir)\Avalonia.X11.dll" />
             </Component>
-            <Component Id="cmpB45F68CD2D0F6019E859C9C68F4ED314" Guid="B151DB84-B314-47FA-85E1-6084E1DD8E42">
+            <Component Id="cmpB45F68CD2D0F6019E859C9C68F4ED314" Guid="F513E6A8-6420-4707-B8E8-C237BA8836E9">
                 <File Id="fil9C16188D60346FE83DD37D9EADCCA059" KeyPath="yes" Source="$(var.StagingDir)\av_libglesv2.dll" />
             </Component>
-            <Component Id="cmp3C679F9EA6A1DCCE34A7F53CFD20812B" Guid="2A17C477-28B1-4D88-B45A-DA27CC4121F7">
+            <Component Id="cmp3C679F9EA6A1DCCE34A7F53CFD20812B" Guid="F8CBEDF2-ECE4-4FAB-9E2D-F084B3DC108B">
                 <File Id="filA81AC9C82041F978DEC8443BA3E142EA" KeyPath="yes" Source="$(var.StagingDir)\config.example.json" />
             </Component>
-            <Component Id="cmp6E52FEFA6BB26E501487BBBFD5B22D83" Guid="15F275C1-3066-447C-AD18-1DBD9B8E2C8C">
+            <Component Id="cmp6E52FEFA6BB26E501487BBBFD5B22D83" Guid="CB839D02-2045-415D-9C33-A1CB21DBDE92">
                 <File Id="filFEE5BE8A9EEAD45AE17C3B9228038FFA" KeyPath="yes" Source="$(var.StagingDir)\HarfBuzzSharp.dll" />
             </Component>
-            <Component Id="cmp8812D666387DE314077AFBEE1C1D56ED" Guid="62D1C2D8-C69B-4A8D-A6A5-E8A433E9A4B6">
+            <Component Id="cmp8812D666387DE314077AFBEE1C1D56ED" Guid="903EF6FA-6DCE-4481-8A60-4B0CE4B06900">
                 <File Id="filD2840FE90167C460C1D951618FFCF912" KeyPath="yes" Source="$(var.StagingDir)\libHarfBuzzSharp.dll" />
             </Component>
-            <Component Id="cmp7A6DB975FC72819EA6FE5836E0FAB4EF" Guid="72D9869D-5082-448E-8558-CA6D171500D1">
+            <Component Id="cmp7A6DB975FC72819EA6FE5836E0FAB4EF" Guid="2EFCC5A8-A2CA-41C3-8F1B-DBE69DF3A931">
                 <File Id="filD7B08297A759A21ACA2ED5F664EC727D" KeyPath="yes" Source="$(var.StagingDir)\libSkiaSharp.dll" />
             </Component>
-            <Component Id="cmpC92B011B9D4BE8C57CCA560516CAAAFD" Guid="93DEC35A-B6BF-4AFA-95ED-313836FC6F91">
+            <Component Id="cmpC92B011B9D4BE8C57CCA560516CAAAFD" Guid="BBB781D9-C623-49D0-A39E-9399943BE7DF">
                 <File Id="fil41544853232DC0C76FD3196B49EE5624" KeyPath="yes" Source="$(var.StagingDir)\MicroCom.Runtime.dll" />
             </Component>
-            <Component Id="cmp9143FBEDB0909CDF06ED8DF33E7A8A5E" Guid="DEE1D213-468C-470A-9FA7-2CCFDC8AC209">
+            <Component Id="cmp9143FBEDB0909CDF06ED8DF33E7A8A5E" Guid="4F0F1C45-13B2-425D-A9BE-50B47A8A070D">
                 <File Id="fil25B3F878ECBF570C2E9C747E6B044290" KeyPath="yes" Source="$(var.StagingDir)\SkiaSharp.dll" />
             </Component>
-            <Component Id="cmp5ED2CDD1DBA8A80B0FF1E47DE1AF282E" Guid="EC791D76-FECE-4E60-B6D0-65B23B445BCB">
+            <Component Id="cmp5ED2CDD1DBA8A80B0FF1E47DE1AF282E" Guid="7599B9FC-C18B-445A-AD03-D7305C081BE6">
                 <File Id="fil9DD23BFF5B45DFBE0F5BE59E2946302E" KeyPath="yes" Source="$(var.StagingDir)\Tmds.DBus.Protocol.dll" />
             </Component>
-            <Component Id="cmp9304614B44CB3BD7879718AA5368EC94" Guid="66D41483-9AF4-4CC5-9192-A91F7D3BBBC7">
+            <Component Id="cmp9304614B44CB3BD7879718AA5368EC94" Guid="0AA9A519-A466-4468-84EF-3478CD19D8B2">
                 <File Id="filE913CB84D1E0C11149369F84CC91F2A9" KeyPath="yes" Source="$(var.StagingDir)\uuyp-sniper.deps.json" />
             </Component>
-            <Component Id="cmp6DD6C2829043246B7EE01F112EAFE740" Guid="E1E63D07-8A9B-41E6-8AFD-1FE3F3EA3A8F">
+            <Component Id="cmp6DD6C2829043246B7EE01F112EAFE740" Guid="968A56AB-B181-4E6E-A621-06ED60FC1B17">
                 <File Id="fil1D6B1815B4B04D8078536E2B0AACAF0E" KeyPath="yes" Source="$(var.StagingDir)\uuyp-sniper.dll" />
             </Component>
-            <Component Id="cmp1949B1070FFCEEF12DEFF17834F8F7CC" Guid="DEA5A7CA-0B9A-4BFD-A8EF-F5A6F8A3E1DD">
+            <Component Id="cmp1949B1070FFCEEF12DEFF17834F8F7CC" Guid="DDB95CCE-1407-4194-86DE-105ADF82DCD1">
                 <File Id="filCAAC09542E638E018FBA6C77FB278784" KeyPath="yes" Source="$(var.StagingDir)\uuyp-sniper.exe" />
             </Component>
-            <Component Id="cmp10424EDE420AFD692E055E92381587F4" Guid="F1BD8C35-C268-49E6-BDDD-B356DEBB6415">
+            <Component Id="cmp10424EDE420AFD692E055E92381587F4" Guid="3D4B12AB-4B0F-4AF7-86DA-074FD2F314B5">
                 <File Id="filF31D53C904B1372E5E061FDABD58C492" KeyPath="yes" Source="$(var.StagingDir)\uuyp-sniper.runtimeconfig.json" />
             </Component>
             <Directory Id="dir76A8B56EDC1C4DD3CB4177F3704BC91E" Name="data">
-                <Component Id="cmp650332567376799FA47E29E56B145E72" Guid="693EEB33-1919-4283-8F96-63478F6B0534">
+                <Component Id="cmp650332567376799FA47E29E56B145E72" Guid="F5753911-6AD8-48BC-8325-AD6DEAF41002">
                     <File Id="fil16DE61EAEE9B0F3D944DFF60C0BBE5ED" KeyPath="yes" Source="$(var.StagingDir)\data\catalog.json" />
                 </Component>
             </Directory>

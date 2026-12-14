@@ -16,6 +16,7 @@ public static class AppCtx
     {
         Cfg = AppConfig.Load(Paths.Root);
         SkinCatalog.EnsureLoaded(Paths.Root);
+        TaskStore.RecoverInterrupted();   // 只在这里把上次异常退出的“运行中”改记为已停止
         ReloadAccount();
         Sid = File.Exists(Cfg.SidPath) ? File.ReadAllText(Cfg.SidPath).Trim() : "";
         if (Sid.Length != 32)

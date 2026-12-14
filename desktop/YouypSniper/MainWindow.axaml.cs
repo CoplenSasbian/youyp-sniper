@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Linq;
 using System.Threading.Tasks;
 using Avalonia;
@@ -13,10 +14,26 @@ using YouypSniper.Domain;
 
 namespace YouypSniper;
 
-public sealed class TaskRow
+public sealed class TaskRow : INotifyPropertyChanged
 {
-    public TaskRecord Rec { get; }
+    public event PropertyChangedEventHandler? PropertyChanged;
+    public TaskRecord Rec { get; private set; }
     public TaskRow(TaskRecord rec) => Rec = rec;
+
+    /// <summary>换上最新记录并通知界面原地刷新（不重建列表项，避免闪烁/滚动条跳回顶部）。</summary>
+    public void Update(TaskRecord rec)
+    {
+        if (ReferenceEquals(Rec, rec)) return;
+        Rec = rec;
+        var h = PropertyChanged;
+        if (h == null) return;
+        foreach (var name in new[]
+                 {
+                     nameof(Title), nameof(State), nameof(StateTip), nameof(Wish), nameof(Meta), nameof(Stats),
+                     nameof(StartText), nameof(IsRunning), nameof(HasFail), nameof(FailText), nameof(StateBrush),
+                 })
+            h(this, new PropertyChangedEventArgs(name));
+    }
     public string Title => string.IsNullOrWhiteSpace(Rec.Def.Name) ? Rec.Def.Id : Rec.Def.Name;
     /// <summary>基础状态（不带原因），用于筛选与状态胶囊。</summary>
     public string State => Rec.State;
@@ -46,6 +63,7 @@ public partial class MainWindow : Window
     readonly ObservableCollection<TaskRow> _tasks = new();
     readonly ObservableCollection<AccountRow> _accounts = new();
     readonly Dictionary<string, TaskRunner> _runners = new();
+    readonly DispatcherTimer _timer;
 
     public MainWindow()
     {
@@ -58,6 +76,12 @@ public partial class MainWindow : Window
         Refresh();
         RefreshAccounts();
         LoadSettings();
+
+        // 后台运行器会持续写盘，这里每秒把最新状态贴回列表（运行中的任务状态/统计不再等手动刷新）
+        _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+        _timer.Tick += (_, __) => LiveTick();
+        _timer.Start();
+        Closed += (_, __) => _timer.Stop();
     }
 
     // ---------- 导航 ----------
@@ -73,7 +97,17 @@ public partial class MainWindow : Window
     }
 
     // ---------- 任务 ----------
-    public void Refresh()
+    public void Refresh() => RefreshLive(true);
+
+    /// <summary>每秒一次轻量同步：有任务在跑才读盘，原地更新行，不重建列表。</summary>
+    void LiveTick()
+    {
+        if (!PageTasks.IsVisible) return;
+        if (!_tasks.Any(r => r.Rec.IsRunning) && !_runners.Values.Any(r => r.IsRunning)) return;
+        RefreshLive(false);
+    }
+
+    void RefreshLive(bool force)
     {
         var act = (FilterAct.SelectedItem as ComboBoxItem)?.Content as string ?? "全部活动";
         var state = (FilterState.SelectedItem as ComboBoxItem)?.Content as string ?? "全部状态";
@@ -83,8 +117,17 @@ public partial class MainWindow : Window
             (act == "全部活动" || (act.EndsWith("AC100002") && r.Def.Activity == "AC100002") || (act.EndsWith("AC100005") && r.Def.Activity == "AC100005")) &&
             (state == "全部状态" || r.State == state)).ToList();
 
-        _tasks.Clear();
-        foreach (var r in shown) _tasks.Add(new TaskRow(r));
+        bool sameShape = !force && shown.Count == _tasks.Count
+            && shown.Select((r, i) => r.Def.Id == _tasks[i].Rec.Def.Id).All(x => x);
+        if (sameShape)
+        {
+            for (int i = 0; i < shown.Count; i++) _tasks[i].Update(shown[i]);
+        }
+        else
+        {
+            _tasks.Clear();
+            foreach (var r in shown) _tasks.Add(new TaskRow(r));
+        }
         int running = all.Count(r => r.IsRunning);
         Summary.Text = "运行 " + running + " · 显示 " + shown.Count + " / 共 " + all.Count + " 个任务";
     }
@@ -143,6 +186,14 @@ public partial class MainWindow : Window
         if (!AppCtx.Logged) return "还没有登录账号：请到「账号」页扫码或短信登录。";
         if (rec.Def.UserUid != 0 && rec.Def.UserUid != AppCtx.Uid)
             return "账号不匹配：该任务属于 uid " + rec.Def.UserUid + "，当前 uid " + AppCtx.Uid;
+
+        // 先在 UI 线程把“运行中”记下来并落盘：列表/详情立刻看到运行中，不用等后台线程调度
+        rec.State = TaskStates.Running;
+        rec.StartedAt = DateTime.Now;
+        rec.EndedAt = null;
+        rec.LastError = "";
+        rec.FailReason = "";
+        TaskStore.Save(rec);
 
         var run = new TaskRunner(AppCtx.Api, rec);
         _runners[rec.Def.Id] = run;

@@ -76,12 +76,13 @@ public partial class TaskDetailWindow : Window
     {
         InitializeComponent();
         WindowFit.Attach(this);
-        _rec = rec;
+        // 打开时先读盘，拿到最新状态（列表传进来的可能还是上一秒的旧对象）
+        _rec = TaskStore.Load(rec.Def.Id) ?? rec;
         WishList.ItemsSource = _wishCards;
         BuildWishCards();
         Paint();
-        // 后台运行器会持续写盘，这里每 2 秒读回最新一份
-        _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
+        // 后台运行器会持续写盘，这里每秒读回最新一份
+        _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
         _timer.Tick += (_, __) => ReloadLive();
         _timer.Start();
         Closed += (_, __) => _timer.Stop();

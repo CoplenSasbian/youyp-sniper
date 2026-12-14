@@ -12,6 +12,8 @@ public sealed class TaskRunner
     private readonly Api _api;
     private readonly TaskRecord _rec;
     private CancellationTokenSource? _cts;
+    private volatile bool _active = true;
+    private volatile bool _stopRequested;
 
     public TaskRunner(Api api, TaskRecord rec)
     {
@@ -19,10 +21,12 @@ public sealed class TaskRunner
         _rec = rec;
     }
 
-    public bool IsRunning => _cts != null;
+    /// <summary>从交给 StartTask 起就算在跑，直到 RunAsync 结束（避免刚点启动那一瞬间又被判断成“没在跑”）。</summary>
+    public bool IsRunning => _active;
 
     public void Stop()
     {
+        _stopRequested = true;
         try { _cts?.Cancel(); } catch { }
     }
 
@@ -31,6 +35,8 @@ public sealed class TaskRunner
         IReadOnlyList<string> categories, Action<string> log, Action progress)
     {
         _cts = new CancellationTokenSource();
+        // 线程还没调度到就已经点了“停止”：立刻取消，别让任务白跑
+        if (_stopRequested) _cts.Cancel();
         var ct = _cts.Token;
         var def = _rec.Def;
         _rec.State = TaskStates.Running;
@@ -208,6 +214,8 @@ public sealed class TaskRunner
             _rec.EndedAt = DateTime.Now;
             _cts?.Dispose();
             _cts = null;
+            _stopRequested = false;
+            _active = false;
             progress();
         }
     }
