@@ -13,7 +13,7 @@ desktop/YouypSniper/      程序源码（唯一的桌面工程）
   Services/               启动上下文、窗口适配、深色标题栏
   Compat/                 平台相关实现（图片缓存、桌面通知、QR 编码）
   Assets/app.ico          应用图标（窗口 + exe 共用）
-data/catalog.json         饰品全量目录（选择器数据源，2246 条）
+data/catalog.json         饰品全量目录（2246 条；多普勒等相位重名，界面按名字去重后 1974 款）
 tools/build-catalog.js    重新生成 catalog.json
 installer/                MSI 打包（WiX）+ 便携版 zip + 升级备份脚本
 ```

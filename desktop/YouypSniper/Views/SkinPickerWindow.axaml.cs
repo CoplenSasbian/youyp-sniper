@@ -166,7 +166,15 @@ public partial class SkinPickerWindow : Window
     void LoadCatalog()
     {
         _all.Clear();
-        foreach (var it in SkinCatalog.Items) _all.Add(new PickCard(it));
+        // 目录里同一个名字可能有多条（多普勒/伽玛多普勒各相位共用同一个名字，只是图不同）。
+        // 愿望清单和命中判定都按名字来，所以界面每个名字只留一张卡，
+        // 否则会出现两张一模一样的卡，点一张另一张也跟着选中。
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var it in SkinCatalog.Items)
+        {
+            if (!seen.Add(it.Name)) continue;
+            _all.Add(new PickCard(it));
+        }
     }
 
     void Refilter()

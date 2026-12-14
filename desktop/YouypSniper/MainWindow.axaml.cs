@@ -290,7 +290,8 @@ public partial class MainWindow : Window
     {
         int icons = 0;
         try { if (System.IO.Directory.Exists(ImageStore.CacheDir)) icons = System.IO.Directory.GetFiles(ImageStore.CacheDir, "*.img").Length; } catch { }
-        DataText.Text = "饰品目录 " + SkinCatalog.Items.Count + " 款 · 任务 " + TaskStore.LoadAll().Count
+        int skins = SkinCatalog.Items.Select(i => i.Name).Distinct().Count();
+        DataText.Text = "饰品目录 " + skins + " 款 · 任务 " + TaskStore.LoadAll().Count
             + " 个 · 图片缓存 " + icons + " 张";
     }
 
