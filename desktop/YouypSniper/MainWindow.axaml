@@ -170,7 +170,7 @@
         <ScrollViewer x:Name="PageSettings" Grid.Column="1" IsVisible="False">
             <StackPanel Margin="24,18,24,24" Spacing="14" MaxWidth="760" HorizontalAlignment="Left">
                 <TextBlock Text="设置" Classes="h1"/>
-                <Border Classes="card">
+                <Border Classes="panel">
                     <StackPanel Spacing="10">
                         <TextBlock Text="任务默认参数" Classes="h2"/>
                         <StackPanel Orientation="Horizontal" Spacing="12">
@@ -183,7 +183,7 @@
                                    Text="新建任务时用这里的间隔、时限和干跑开关作为默认值。"/>
                     </StackPanel>
                 </Border>
-                <Border Classes="card">
+                <Border Classes="panel">
                     <StackPanel Spacing="8">
                         <TextBlock Text="桌面通知" Classes="h2"/>
                         <TextBlock Classes="dim" TextWrapping="Wrap"
@@ -194,7 +194,7 @@
                         </StackPanel>
                     </StackPanel>
                 </Border>
-                <Border Classes="card">
+                <Border Classes="panel">
                     <StackPanel Spacing="8">
                         <TextBlock Text="数据与缓存" Classes="h2"/>
                         <TextBlock x:Name="DataText" Classes="dim"/>

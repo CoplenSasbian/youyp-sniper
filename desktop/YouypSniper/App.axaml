@@ -100,7 +100,7 @@
             <Setter Property="Background" Value="#212631"/>
             <Setter Property="BorderBrush" Value="#26FFFFFF"/>
         </Style>
-        <Style Selector="Border.card">
+        <Style Selector="Border.panel">
             <Setter Property="Background" Value="#1D2129"/>
             <Setter Property="CornerRadius" Value="12"/>
             <Setter Property="Padding" Value="16,14"/>

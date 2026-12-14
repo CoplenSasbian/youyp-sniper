@@ -24,18 +24,46 @@
             <Setter Property="BorderBrush" Value="#4CC2FF"/>
             <Setter Property="BorderThickness" Value="2"/>
         </Style>
+        <!-- 筛选芯片：自己控制模板，选中/未选中各有各的 hover 色，不再被 Fluent 默认 hover 盖掉 -->
         <Style Selector="Button.chip">
-            <Setter Property="Padding" Value="10,3"/>
-            <Setter Property="Height" Value="26"/>
-            <Setter Property="FontSize" Value="11.5"/>
-            <Setter Property="Background" Value="#2E2E2E"/>
-            <Setter Property="Foreground" Value="#DDD"/>
-            <Setter Property="CornerRadius" Value="13"/>
+            <Setter Property="Padding" Value="12,3"/>
+            <Setter Property="Height" Value="28"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Background" Value="#262B35"/>
+            <Setter Property="Foreground" Value="#BFC7D4"/>
+            <Setter Property="CornerRadius" Value="14"/>
             <Setter Property="Margin" Value="0,0,6,6"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border x:Name="Bd" Background="{TemplateBinding Background}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
         </Style>
+        <!-- 未选中 hover：浅一点的灰蓝 -->
+        <Style Selector="Button.chip:pointerover /template/ Border#Bd">
+            <Setter Property="Background" Value="#3A4353"/>
+        </Style>
+        <Style Selector="Button.chip:pointerover">
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+        </Style>
+        <!-- 选中：主题蓝；hover 更亮一点的蓝 -->
         <Style Selector="Button.chip.on">
             <Setter Property="Background" Value="#1F6FEB"/>
-            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <Style Selector="Button.chip.on:pointerover /template/ Border#Bd">
+            <Setter Property="Background" Value="#3F8CFF"/>
+        </Style>
+        <Style Selector="Button.chip.on:pointerover">
+            <Setter Property="Foreground" Value="#FFFFFF"/>
         </Style>
 </Window.Styles>
 <DockPanel Margin="14">

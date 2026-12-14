@@ -18,7 +18,7 @@
         <ScrollViewer VerticalScrollBarVisibility="Auto">
             <StackPanel>
                 <TextBlock Text="① 用户与资格" FontWeight="SemiBold" Margin="0,0,0,8"/>
-                <Border Classes="card">
+                <Border Classes="panel">
                     <StackPanel Spacing="8">
                         <Grid ColumnDefinitions="76,*,Auto">
                             <TextBlock Text="用户:" VerticalAlignment="Center"/>
@@ -44,7 +44,7 @@
                 </Border>
 
                 <TextBlock Text="② 目标饰品与磨损" FontWeight="SemiBold" Margin="0,6,0,8"/>
-                <Border Classes="card">
+                <Border Classes="panel">
                     <StackPanel Spacing="8">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <Button Classes="tool" Content="添加饰品" Click="OnPickSkins"/>
@@ -73,7 +73,7 @@
                 </Border>
 
                 <TextBlock Text="③ 运行参数" FontWeight="SemiBold" Margin="0,6,0,8"/>
-                <Border Classes="card">
+                <Border Classes="panel">
                     <StackPanel Spacing="10">
                         <StackPanel Orientation="Horizontal" Spacing="12">
                             <TextBox x:Name="IntervalBox" Watermark="轮询间隔(毫秒)" Width="160" Text="5000"/>
