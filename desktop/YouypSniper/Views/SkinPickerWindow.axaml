@@ -4,12 +4,12 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     Icon="/Assets/app.ico"
     Title="添加监控饰品 — 悠悠有品" Width="920" Height="620"
-    MinWidth="980" MinHeight="700" Background="#1E1E1E"
+    MinWidth="980" MinHeight="700" Background="#14161B"
     WindowStartupLocation="CenterOwner">
 
     <Window.Styles>
         <Style Selector="Border.card">
-            <Setter Property="Background" Value="#2A2A2A"/>
+            <Setter Property="Background" Value="#1D2129"/>
             <Setter Property="CornerRadius" Value="8"/>
             <Setter Property="Width" Value="196"/>
             <Setter Property="Height" Value="188"/>
@@ -18,7 +18,7 @@
             <Setter Property="BorderBrush" Value="#22FFFFFF"/>
         </Style>
         <Style Selector="Border.card:pointerover">
-            <Setter Property="Background" Value="#323232"/>
+            <Setter Property="Background" Value="#232833"/>
         </Style>
         <Style Selector="Border.card.selected">
             <Setter Property="BorderBrush" Value="#4CC2FF"/>
@@ -37,13 +37,7 @@
             <Setter Property="Background" Value="#1F6FEB"/>
             <Setter Property="Foreground" Value="White"/>
         </Style>
-        <Style Selector="Button.primary">
-            <Setter Property="Background" Value="#4CC2FF"/>
-            <Setter Property="Foreground" Value="#00243A"/>
-            <Setter Property="Padding" Value="16,6"/>
-            <Setter Property="CornerRadius" Value="6"/>
-        </Style>
-    </Window.Styles>
+</Window.Styles>
 <DockPanel Margin="14">
         <!-- 顶部工具条 -->
         <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="8">

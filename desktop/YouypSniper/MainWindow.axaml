@@ -3,92 +3,73 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     Icon="/Assets/app.ico"
-    Title="悠悠有品免费租狙击助手" Width="900" Height="600"
-    Background="#1E1E1E" Foreground="#E8E8E8"
+    Title="悠悠有品免费租狙击助手" Width="960" Height="620"
+    Background="#14161B" Foreground="#E9ECF1"
     WindowStartupLocation="CenterScreen">
 
-    <Window.Styles>
-        <Style Selector="Button.tool">
-            <Setter Property="Background" Value="#2E2E2E"/>
-            <Setter Property="Foreground" Value="#E8E8E8"/>
-            <Setter Property="Padding" Value="12,6"/>
-            <Setter Property="CornerRadius" Value="6"/>
-            <Setter Property="Height" Value="34"/>
-        </Style>
-        <Style Selector="Button.primary">
-            <Setter Property="Background" Value="#4CC2FF"/>
-            <Setter Property="Foreground" Value="#00243A"/>
-            <Setter Property="Padding" Value="14,6"/>
-            <Setter Property="CornerRadius" Value="6"/>
-            <Setter Property="Height" Value="34"/>
-        </Style>
-        <Style Selector="Border.taskcard">
-            <Setter Property="Background" Value="#2A2A2A"/>
-            <Setter Property="CornerRadius" Value="10"/>
-            <Setter Property="Padding" Value="16,12"/>
-            <Setter Property="Margin" Value="0,0,0,10"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="BorderBrush" Value="#1AFFFFFF"/>
-        </Style>
-        <Style Selector="TextBlock.dim">
-            <Setter Property="Opacity" Value="0.6"/>
-            <Setter Property="FontSize" Value="11.5"/>
-        </Style>
-        <!-- 状态胶囊：底色 = 状态色，白字 -->
-        <Style Selector="Border.pill">
-            <Setter Property="CornerRadius" Value="9"/>
-            <Setter Property="Padding" Value="9,2,9,2"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
-        </Style>
-        <Style Selector="Border.pill > TextBlock">
-            <Setter Property="FontSize" Value="11.5"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Foreground" Value="White"/>
-        </Style>
-        <!-- 运行中的状态点在胶囊里呼吸 -->
-        <Style Selector="Ellipse.dot">
-            <Setter Property="Width" Value="6"/>
-            <Setter Property="Height" Value="6"/>
-            <Setter Property="Fill" Value="White"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
-        </Style>
-        <Style Selector="Ellipse.dot.running">
-            <Style.Animations>
-                <Animation Duration="0:0:0.9" IterationCount="INFINITE" PlaybackDirection="Alternate">
-                    <KeyFrame Cue="0%">
-                        <Setter Property="Opacity" Value="0.35"/>
-                    </KeyFrame>
-                    <KeyFrame Cue="100%">
-                        <Setter Property="Opacity" Value="1"/>
-                    </KeyFrame>
-                </Animation>
-            </Style.Animations>
-        </Style>
-    </Window.Styles>
-<Grid ColumnDefinitions="200,*">
-        <Border Background="#232323">
-            <StackPanel Margin="10,14" Spacing="4">
-                <TextBlock Text="悠悠有品" FontSize="15" FontWeight="SemiBold" Margin="8,0,0,14"/>
-                <ListBox x:Name="Nav" SelectedIndex="0" Background="Transparent">
-                    <ListBoxItem Content="任务"/>
-                    <ListBoxItem Content="账号"/>
-                    <ListBoxItem Content="设置"/>
-                </ListBox>
-            </StackPanel>
+    <Grid ColumnDefinitions="216,*">
+        <!-- 侧栏 -->
+        <Border Background="#101216" BorderBrush="#0DFFFFFF" BorderThickness="0,0,1,0">
+            <DockPanel Margin="12,16,12,12">
+                <StackPanel DockPanel.Dock="Top" Spacing="4">
+                    <StackPanel Orientation="Horizontal" Spacing="10" Margin="4,0,0,18">
+                        <Image Source="/Assets/app.ico" Width="30" Height="30" VerticalAlignment="Center"/>
+                        <StackPanel VerticalAlignment="Center" Spacing="1">
+                            <TextBlock Text="悠悠有品" FontSize="15" FontWeight="SemiBold"/>
+                            <TextBlock Text="免费租狙击助手" FontSize="10.5" Opacity="0.5"/>
+                        </StackPanel>
+                    </StackPanel>
+                    <ListBox x:Name="Nav" Classes="nav" SelectedIndex="0">
+                        <ListBoxItem>
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <TextBlock Text="&#xE8A5;" FontFamily="Segoe MDL2 Assets" FontSize="14" VerticalAlignment="Center"/>
+                                <TextBlock Text="任务" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </ListBoxItem>
+                        <ListBoxItem>
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <TextBlock Text="&#xE77B;" FontFamily="Segoe MDL2 Assets" FontSize="14" VerticalAlignment="Center"/>
+                                <TextBlock Text="账号" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </ListBoxItem>
+                        <ListBoxItem>
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="14" VerticalAlignment="Center"/>
+                                <TextBlock Text="设置" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </ListBoxItem>
+                    </ListBox>
+                </StackPanel>
+                <TextBlock DockPanel.Dock="Bottom" Text="Avalonia 11 · .NET 10" FontSize="10.5" Opacity="0.3" Margin="6,0,0,0"/>
+            </DockPanel>
         </Border>
 
         <!-- 任务页 -->
-        <Grid x:Name="PageTasks" Grid.Column="1" Margin="20,14" RowDefinitions="Auto,*">
-            <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="8" Margin="0,0,0,10">
-                <Button Classes="primary" Content="新建任务" Click="OnNewTask"/>
-                <Button Classes="tool" Content="刷新" Click="OnRefresh"/>
-                <Button Classes="tool" Content="全部停止" Click="OnStopAll"/>
-                <ComboBox x:Name="FilterAct" Width="170" SelectedIndex="0" Margin="12,0,0,0">
+        <Grid x:Name="PageTasks" Grid.Column="1" Margin="24,18,24,18" RowDefinitions="Auto,Auto,*">
+            <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+                <StackPanel>
+                    <TextBlock Text="任务" Classes="h1"/>
+                    <TextBlock x:Name="Summary" Classes="dim" Margin="0,4,0,0"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <Button Classes="primary" Click="OnNewTask">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <TextBlock Text="&#xE710;" FontFamily="Segoe MDL2 Assets" FontSize="12" VerticalAlignment="Center"/>
+                            <TextBlock Text="新建任务" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Classes="tool" Content="刷新" Click="OnRefresh"/>
+                    <Button Classes="tool" Content="全部停止" Click="OnStopAll"/>
+                </StackPanel>
+            </Grid>
+
+            <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8" Margin="0,14,0,12">
+                <ComboBox x:Name="FilterAct" Width="190" SelectedIndex="0">
                     <ComboBoxItem Content="全部活动"/>
                     <ComboBoxItem Content="免费领一单 AC100002"/>
                     <ComboBoxItem Content="再领一单 AC100005"/>
                 </ComboBox>
-                <ComboBox x:Name="FilterState" Width="120" SelectedIndex="0">
+                <ComboBox x:Name="FilterState" Width="130" SelectedIndex="0">
                     <ComboBoxItem Content="全部状态"/>
                     <ComboBoxItem Content="待运行"/>
                     <ComboBoxItem Content="运行中"/>
@@ -96,68 +77,87 @@
                     <ComboBoxItem Content="已完成"/>
                     <ComboBoxItem Content="已失败"/>
                 </ComboBox>
-                <TextBlock x:Name="Summary" Classes="dim" VerticalAlignment="Center" Margin="8,0,0,0"/>
             </StackPanel>
 
-            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-                <ItemsControl x:Name="TaskList">
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                            <Border Classes="taskcard">
-                                <Grid ColumnDefinitions="Auto,*,Auto">
-                                    <!-- 左侧状态色条：扫一眼就知道状态 -->
-                                    <Border Grid.Column="0" Width="4" CornerRadius="2" Background="{Binding StateBrush}"
-                                            Margin="0,2,10,2" ToolTip.Tip="{Binding StateTip}"/>
-                                    <StackPanel Grid.Column="1" Spacing="3">
-                                        <StackPanel Orientation="Horizontal" Spacing="10">
-                                            <Border Classes="pill" Background="{Binding StateBrush}" ToolTip.Tip="{Binding StateTip}">
-                                                <StackPanel Orientation="Horizontal" Spacing="5">
-                                                    <Ellipse Classes="dot" Classes.running="{Binding IsRunning}"/>
-                                                    <TextBlock Text="{Binding State}"/>
-                                                </StackPanel>
-                                            </Border>
-                                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="14" VerticalAlignment="Center"/>
-                                            <TextBlock Text="{Binding Stats}" Classes="dim" VerticalAlignment="Center"/>
+            <Grid Grid.Row="2">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <ItemsControl x:Name="TaskList">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Classes="taskcard">
+                                    <Grid ColumnDefinitions="Auto,*,Auto">
+                                        <!-- 左侧状态色条：扫一眼就知道状态 -->
+                                        <Border Width="4" CornerRadius="2" Background="{Binding StateBrush}"
+                                                Margin="0,2,12,2" ToolTip.Tip="{Binding StateTip}"/>
+                                        <StackPanel Grid.Column="1" Spacing="4">
+                                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                                <Border Classes="pill" Background="{Binding StateBrush}" ToolTip.Tip="{Binding StateTip}">
+                                                    <StackPanel Orientation="Horizontal" Spacing="5">
+                                                        <Ellipse Classes="dot" Classes.running="{Binding IsRunning}"/>
+                                                        <TextBlock Text="{Binding State}"/>
+                                                    </StackPanel>
+                                                </Border>
+                                                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="14.5" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                            <TextBlock Text="{Binding Wish}" Opacity="0.78" FontSize="12" TextWrapping="Wrap"/>
+                                            <WrapPanel Orientation="Horizontal">
+                                                <TextBlock Text="{Binding Stats}" FontSize="11.5" Opacity="0.7" Margin="0,0,14,0"/>
+                                                <TextBlock Text="{Binding Meta}" Classes="dim"/>
+                                            </WrapPanel>
+                                            <TextBlock Text="{Binding FailText}" Foreground="{Binding StateBrush}" FontSize="11.5" IsVisible="{Binding HasFail}"/>
                                         </StackPanel>
-                                        <TextBlock Text="{Binding Wish}" Opacity="0.75" FontSize="12" TextWrapping="Wrap"/>
-                                        <TextBlock Text="{Binding Meta}" Classes="dim"/>
-                                        <TextBlock Text="{Binding FailText}" Foreground="{Binding StateBrush}" FontSize="11.5" IsVisible="{Binding HasFail}"/>
-                                    </StackPanel>
-                                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                                        <Button Classes="tool" Content="{Binding StartText}" Tag="{Binding}" Click="OnStartStop"/>
-                                        <Button Classes="tool" Content="详情" Tag="{Binding}" Click="OnDetail"/>
-                                        <Button Classes="tool" Content="删除" Tag="{Binding}" Click="OnDelete"/>
-                                    </StackPanel>
-                                </Grid>
-                            </Border>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-            </ScrollViewer>
+                                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Margin="12,0,0,0">
+                                            <Button Classes="tool" Classes.danger="{Binding IsRunning}" Content="{Binding StartText}" Tag="{Binding}" Click="OnStartStop"/>
+                                            <Button Classes="ghost" Content="详情" Tag="{Binding}" Click="OnDetail"/>
+                                            <Button Classes="ghost" Content="删除" Tag="{Binding}" Click="OnDelete"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+                <StackPanel x:Name="EmptyHint" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8" IsVisible="False">
+                    <TextBlock Text="&#xE8A5;" FontFamily="Segoe MDL2 Assets" FontSize="34" Opacity="0.22" HorizontalAlignment="Center"/>
+                    <TextBlock Text="还没有任务" FontSize="15" FontWeight="SemiBold" Opacity="0.75" HorizontalAlignment="Center"/>
+                    <TextBlock Text="点右上角「新建任务」开始蹲免费租" Classes="dim" HorizontalAlignment="Center"/>
+                </StackPanel>
+            </Grid>
         </Grid>
 
         <!-- 账号页 -->
-        <Grid x:Name="PageAccounts" Grid.Column="1" Margin="20,14" RowDefinitions="Auto,*" IsVisible="False">
-            <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="8" Margin="0,0,0,10">
-                <Button Classes="primary" Content="扫码登录" Click="OnQrLogin"/>
-                <Button Classes="tool" Content="短信登录" Click="OnSmsLogin"/>
-                <Button Classes="tool" Content="刷新" Click="OnRefreshAccounts"/>
-                <TextBlock x:Name="AccSummary" Classes="dim" VerticalAlignment="Center" Margin="8,0,0,0"/>
-            </StackPanel>
-            <ScrollViewer Grid.Row="1">
+        <Grid x:Name="PageAccounts" Grid.Column="1" Margin="24,18,24,18" RowDefinitions="Auto,*" IsVisible="False">
+            <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+                <StackPanel>
+                    <TextBlock Text="账号" Classes="h1"/>
+                    <TextBlock x:Name="AccSummary" Classes="dim" Margin="0,4,0,0"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <Button Classes="primary" Content="扫码登录" Click="OnQrLogin"/>
+                    <Button Classes="tool" Content="短信登录" Click="OnSmsLogin"/>
+                    <Button Classes="tool" Content="刷新" Click="OnRefreshAccounts"/>
+                </StackPanel>
+            </Grid>
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,14,0,0">
                 <ItemsControl x:Name="AccountList">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
                             <Border Classes="taskcard">
-                                <Grid ColumnDefinitions="*,Auto">
-                                    <StackPanel Spacing="3">
+                                <Grid ColumnDefinitions="Auto,*,Auto">
+                                    <Border Width="38" Height="38" CornerRadius="19" Background="#1E3A4D" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Initial}" FontSize="15" FontWeight="SemiBold" Foreground="#8FD8FF"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <StackPanel Grid.Column="1" Margin="12,0,0,0" Spacing="3" VerticalAlignment="Center">
                                         <StackPanel Orientation="Horizontal" Spacing="8">
-                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
-                                            <TextBlock Text="{Binding CurrentText}" Foreground="#7CD992" FontSize="11"/>
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="14" VerticalAlignment="Center"/>
+                                            <Border Classes="badge" IsVisible="{Binding IsCurrent}">
+                                                <TextBlock Text="当前"/>
+                                            </Border>
                                         </StackPanel>
                                         <TextBlock Text="{Binding Info}" Classes="dim"/>
                                     </StackPanel>
-                                    <Button Grid.Column="1" Classes="tool" Content="删除" Tag="{Binding}" Click="OnDeleteAccount" VerticalAlignment="Center"/>
+                                    <Button Grid.Column="2" Classes="ghost" Content="删除" Tag="{Binding}" Click="OnDeleteAccount" VerticalAlignment="Center"/>
                                 </Grid>
                             </Border>
                         </DataTemplate>
@@ -168,34 +168,44 @@
 
         <!-- 设置页 -->
         <ScrollViewer x:Name="PageSettings" Grid.Column="1" IsVisible="False">
-            <StackPanel Margin="20,14" Spacing="12" MaxWidth="720" HorizontalAlignment="Left">
-                <TextBlock Text="任务默认参数" FontWeight="SemiBold"/>
-                <StackPanel Orientation="Horizontal" Spacing="12">
-                    <TextBox x:Name="IntervalBox" Watermark="轮询间隔(毫秒)" Width="160"/>
-                    <TextBox x:Name="MinutesBox" Watermark="时限(分钟)" Width="120"/>
-                    <StackPanel VerticalAlignment="Bottom" Spacing="2">
-                        <TextBlock Text="干跑" Classes="dim"/>
-                        <CheckBox x:Name="DryToggle"/>
+            <StackPanel Margin="24,18,24,24" Spacing="14" MaxWidth="760" HorizontalAlignment="Left">
+                <TextBlock Text="设置" Classes="h1"/>
+                <Border Classes="card">
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="任务默认参数" Classes="h2"/>
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <TextBox x:Name="IntervalBox" Watermark="轮询间隔(毫秒)" Width="170"/>
+                            <TextBox x:Name="MinutesBox" Watermark="时限(分钟)" Width="130"/>
+                            <CheckBox x:Name="DryToggle" Content="干跑（只记录，不下单）" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <Button Classes="tool" Content="保存为默认" Click="OnSaveDefaults" HorizontalAlignment="Left"/>
+                        <TextBlock Classes="dim" TextWrapping="Wrap"
+                                   Text="新建任务时用这里的间隔、时限和干跑开关作为默认值。"/>
                     </StackPanel>
-                </StackPanel>
-                <Button Classes="tool" Content="保存为默认" Click="OnSaveDefaults" HorizontalAlignment="Left"/>
-
-                <TextBlock Text="桌面通知" FontWeight="SemiBold" Margin="0,10,0,0"/>
-                <TextBlock Classes="dim" TextWrapping="Wrap"
-                           Text="锁单成功、任务结束时弹 Windows 通知（走系统托盘，任务详情里的日志也会记一条）。"/>
-                <StackPanel Orientation="Horizontal" Spacing="8">
-                    <Button Classes="tool" Content="发送测试通知" Click="OnTestNotify"/>
-                    <TextBlock x:Name="NotifyHint" Classes="dim" VerticalAlignment="Center"/>
-                </StackPanel>
-
-                <TextBlock Text="数据与缓存" FontWeight="SemiBold" Margin="0,10,0,0"/>
-                <TextBlock x:Name="DataText" Classes="dim"/>
-                <StackPanel Orientation="Horizontal" Spacing="8">
-                    <Button Classes="tool" Content="打开程序目录" Click="OnOpenDir"/>
-                    <Button Classes="tool" Content="清理图片缓存" Click="OnClearCache"/>
-                </StackPanel>
-                <TextBlock Text="便携版：账号、任务、缓存都在程序目录下（accounts/ tasks/ cache/）。"
-                           Classes="dim" TextWrapping="Wrap"/>
+                </Border>
+                <Border Classes="card">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="桌面通知" Classes="h2"/>
+                        <TextBlock Classes="dim" TextWrapping="Wrap"
+                                   Text="锁单成功、任务结束时弹 Windows 通知（走系统托盘，任务详情里的日志也会记一条）。"/>
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Button Classes="tool" Content="发送测试通知" Click="OnTestNotify"/>
+                            <TextBlock x:Name="NotifyHint" Classes="dim" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+                <Border Classes="card">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="数据与缓存" Classes="h2"/>
+                        <TextBlock x:Name="DataText" Classes="dim"/>
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Button Classes="tool" Content="打开程序目录" Click="OnOpenDir"/>
+                            <Button Classes="tool" Content="清理图片缓存" Click="OnClearCache"/>
+                        </StackPanel>
+                        <TextBlock Classes="dim" TextWrapping="Wrap"
+                                   Text="便携版：账号、任务、缓存都在程序目录下（accounts/ tasks/ cache/）。"/>
+                    </StackPanel>
+                </Border>
             </StackPanel>
         </ScrollViewer>
     </Grid>

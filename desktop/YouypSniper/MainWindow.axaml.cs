@@ -54,8 +54,9 @@ public sealed class AccountRow
     public Account Acc { get; }
     public AccountRow(Account acc) => Acc = acc;
     public string Name => Acc.DisplayName;
+    public string Initial => Name.Length > 0 ? Name[..1].ToUpperInvariant() : "?";
     public string Info => "uid " + Acc.Uid + " · " + Acc.ExpText;
-    public string CurrentText => AppCtx.Uid == Acc.Uid ? "当前" : "";
+    public bool IsCurrent => AppCtx.Uid == Acc.Uid;
 }
 
 public partial class MainWindow : Window
@@ -128,6 +129,7 @@ public partial class MainWindow : Window
             _tasks.Clear();
             foreach (var r in shown) _tasks.Add(new TaskRow(r));
         }
+        EmptyHint.IsVisible = shown.Count == 0;
         int running = all.Count(r => r.IsRunning);
         Summary.Text = "运行 " + running + " · 显示 " + shown.Count + " / 共 " + all.Count + " 个任务";
     }
@@ -336,7 +338,7 @@ public partial class MainWindow : Window
         var w = new Window
         {
             Title = title, Width = 420, SizeToContent = SizeToContent.Height,
-            Background = Brush.Parse("#1E1E1E"), WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            Background = Brush.Parse("#171A20"), WindowStartupLocation = WindowStartupLocation.CenterOwner,
         };
         var ok = new Button { Content = "知道了", HorizontalAlignment = global::Avalonia.Layout.HorizontalAlignment.Center, Margin = new Thickness(0, 12, 0, 0) };
         ok.Click += (_, __) => w.Close();
@@ -359,7 +361,7 @@ public partial class MainWindow : Window
         var w = new Window
         {
             Title = title, Width = 420, SizeToContent = SizeToContent.Height,
-            Background = Brush.Parse("#1E1E1E"), WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            Background = Brush.Parse("#171A20"), WindowStartupLocation = WindowStartupLocation.CenterOwner,
         };
         var yes = new Button { Content = "删除", Width = 90 };
         var no = new Button { Content = "取消", Width = 90, Margin = new Thickness(8, 0, 0, 0) };

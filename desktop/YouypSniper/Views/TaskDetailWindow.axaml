@@ -3,7 +3,7 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     Icon="/Assets/app.ico"
-    Title="任务详情" Width="900" Height="740" Background="#1E1E1E" Foreground="#E8E8E8"
+    Title="任务详情" Width="920" Height="760" Background="#14161B" Foreground="#E9ECF1"
     WindowStartupLocation="CenterOwner">
 
     <Window.Resources>
@@ -15,28 +15,12 @@
     </Window.Resources>
 
     <Window.Styles>
-        <Style Selector="Button.tool">
-            <Setter Property="Background" Value="#2E2E2E"/>
-            <Setter Property="Foreground" Value="#E8E8E8"/>
-            <Setter Property="Padding" Value="12,5"/>
-            <Setter Property="CornerRadius" Value="6"/>
-            <Setter Property="Height" Value="32"/>
-        </Style>
-        <Style Selector="Button.primary">
-            <Setter Property="Background" Value="#4CC2FF"/>
-            <Setter Property="Foreground" Value="#00243A"/>
-            <Setter Property="Padding" Value="14,5"/>
-            <Setter Property="CornerRadius" Value="6"/>
-            <Setter Property="Height" Value="32"/>
-        </Style>
         <Style Selector="Border.section">
-            <Setter Property="Background" Value="#262626"/>
-            <Setter Property="CornerRadius" Value="8"/>
-            <Setter Property="Padding" Value="12"/>
-        </Style>
-        <Style Selector="TextBlock.dim">
-            <Setter Property="Opacity" Value="0.6"/>
-            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="Background" Value="#1D2129"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Padding" Value="14"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderBrush" Value="#12FFFFFF"/>
         </Style>
         <Style Selector="TextBlock.h">
             <Setter Property="FontWeight" Value="SemiBold"/>
@@ -65,7 +49,7 @@
         </StackPanel>
 
         <!-- 运行日志 -->
-        <Border DockPanel.Dock="Bottom" Height="130" Background="#161616" CornerRadius="6" Padding="10" Margin="0,10,0,0">
+        <Border DockPanel.Dock="Bottom" Height="130" Background="#0F1115" CornerRadius="8" Padding="10" Margin="0,10,0,0">
             <DockPanel>
                 <TextBlock DockPanel.Dock="Top" Text="运行日志" Classes="h" Margin="0,0,0,6"/>
                 <ScrollViewer x:Name="LogScroll" VerticalScrollBarVisibility="Auto">
@@ -115,7 +99,7 @@
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
                             <Border Width="172" Margin="0,6,10,0" CornerRadius="8"
-                                    Background="#262626" ToolTip.Tip="{Binding Name}">
+                                    Background="#1D2129" ToolTip.Tip="{Binding Name}">
                                 <StackPanel>
                                     <Border Height="100" CornerRadius="8,8,0,0" Background="{StaticResource Plate}" ClipToBounds="True">
                                         <Grid>
